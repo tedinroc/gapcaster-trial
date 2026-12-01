@@ -54,6 +54,9 @@ voiceover-test.md
 !review/B-2/clip.mp4
 !review/B-2/clip_with_ad.mp4
 !review/B-2/lines/AD*.wav
+# English demo for judges (1 December 2026): the 0-82 s Tears of Steel sample, English voice only.
+!demo/clip_with_ad.mp4
+!demo/lines/AD*.wav
 
 # Names of the privately sent round-2 files. Listed after the re-includes so they always win.
 *版本一*

@@ -1,0 +1,43 @@
+/* English demo page for judges (demo/index.html). Builds on the trial site's ../assets/site.css and its
+   colour tokens (light and dark). No external fonts, no url(). */
+.demo main, .demo .site-header, .demo .site-footer { max-width: 60rem; }
+.brand { margin: 0; font-weight: 700; }
+.brand .muted { font-weight: 400; }
+
+.toc ul { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.toc li + li { margin-top: 0; }
+
+/* Player: full column width, the film's own shape, no layout jump before the poster loads. */
+.player { margin: 1.25rem 0 1rem; }
+.player video { width: 100%; height: auto; aspect-ratio: 1280 / 534; border-radius: .4rem; margin: 0 0 .5rem; }
+.player figcaption { color: var(--muted); font-size: .95rem; max-width: 40rem; }
+.player figcaption p { margin: .25rem 0; }
+
+/* Transcript: start time, then the line. */
+.transcript { list-style: none; margin: 1rem 0; padding: 0; max-width: 44rem; }
+.transcript li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: .75rem; padding: .45rem 0;
+                 border-bottom: 1px solid var(--border); margin: 0; max-width: none; }
+.transcript li:first-child { border-top: 1px solid var(--border); }
+.ts { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.label { display: inline-block; font-weight: 700; border: 2px solid currentColor; border-radius: .4rem;
+         padding: 0 .45rem; margin-right: .35rem; }
+
+/* Numbers table: three columns on wide screens, stacked cards on phones. */
+.numbers th[scope="row"] { font-weight: 700; }
+.numbers td.v { font-variant-numeric: tabular-nums; }
+.numbers code { font-size: .85rem; overflow-wrap: anywhere; }
+.numbers caption { text-align: left; font-weight: 700; margin-bottom: .35rem; }
+.nb { white-space: nowrap; }
+/* Captions: the browser's own look, made explicit so a page colour never reaches them. */
+video::cue { color: #fff; background-color: rgba(0, 0, 0, .85); }
+@media (max-width: 40rem) {
+  .numbers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+  .numbers, .numbers caption, .numbers tbody, .numbers tr, .numbers th, .numbers td { display: block; width: auto; }
+  .numbers tr { border: 1px solid var(--border); border-radius: .5rem; padding: .35rem .7rem; margin: .6rem 0; }
+  .numbers th, .numbers td { border: 0; padding: .15rem 0; }
+  .numbers td.f { color: var(--muted); font-size: .9rem; }
+}
+
+.tbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; }
+.site-footer p { max-width: 48rem; }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="GapCaster's English audio description of Tears of Steel, 0 to 82 seconds, drafted on an Intel Arc Pro B70 on 1 December 2026: the clip, its transcript, the describer's review page and this run's numbers.">
+<title>GapCaster demo: Tears of Steel, 0–82 s</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+<p class="brand">GapCaster <span class="muted">· demo for judges · ASUS UGen AI League 2026 finalist</span></p>
+</header>
+<main id="main" tabindex="-1">
+<h1>GapCaster: audio description that fits the silences</h1>
+<p class="lead">GapCaster drafts an audio-description track for a finished video: it finds the silences between lines of dialogue, writes narration sized for each one, voices it, measures it, and rewrites or slightly speeds up a line until it fits. Every line comes with the evidence behind it, a human describer approves the result, and everything runs locally on open models.</p>
+
+<nav class="toc" aria-label="On this page">
+<ul>
+<li><a href="#h-watch">Watch the clip</a></li>
+<li><a href="#h-review">Review page</a></li>
+<li><a href="#h-transcript">Transcript</a></li>
+<li><a href="#h-numbers">This run's numbers</a></li>
+<li><a href="#h-links">Code and results</a></li>
+</ul>
+</nav>
+
+<section aria-labelledby="h-watch">
+<h2 id="h-watch">Watch: <cite>Tears of Steel</cite>, 0:00–1:22, with GapCaster's description</h2>
+<figure class="player">
+<video controls preload="none" playsinline width="1280" height="534" poster="poster.jpg" aria-label="Tears of Steel, 0:00 to 1:22, with GapCaster's English description mixed in" aria-describedby="watch-cap">
+<source src="clip_with_ad.mp4" type="video/mp4">
+<track kind="captions" src="ad.vtt" srclang="en" label="English (description lines)" default>
+<p>This browser cannot play the video here. <a href="clip_with_ad.mp4">Download the clip</a> (MP4, 82 seconds, 32 MB).</p>
+</video>
+<figcaption id="watch-cap">
+<p>The first 82.08 seconds of the film, with GapCaster's nine description lines mixed into its sound. One shot's picture, from 1:14.08 to 1:19.38, is replaced by black because a weapon is on screen in it; its sound and the description line over it are unchanged. The captions (on by default, and can be turned off in the player) show the description lines only; the film's English dialogue is not captioned. Nothing plays until you press play.</p>
+</figcaption>
+</figure>
+<p>GapCaster drafted this description on the organiser's Intel Arc Pro B70 host on 1 December 2026, on one card (card 0) and its CPU socket, which the project calls a Station. It ran <code>scripts/demo.sh</code> on the tag <code>stage2-rc1</code>; how the run was made is <a href="#h-how">below</a>. The voice is synthetic and English (Kokoro, voice <code>af_heart</code>).</p>
+</section>
+
+<section aria-labelledby="h-review">
+<h2 id="h-review">The describer's review page</h2>
+<p>GapCaster writes a draft, not a finished track: a describer approves, edits or rejects every line. The review page shows each line with its frame, the shot facts it rests on, its timing against the silence it fills, earlier drafts that were turned down, and its audio.</p>
+<p><a class="btn btn-link" href="review.html">Open the describer's review page</a></p>
+<p class="hint">Your marks on that page stay in this browser. Its two download buttons make the files in the browser; nothing is sent.</p>
+</section>
+
+<section aria-labelledby="h-transcript">
+<h2 id="h-transcript">Transcript of the description</h2>
+<p>The nine lines as GapCaster drafted and voiced them; no describer has reviewed them. Each time is where the line starts in the clip.</p>
+<ol class="transcript" role="list">
+<li data-start="00:00:00.300"><span class="ts">0:00.30</span> <span>White text on black background.</span></li>
+<li data-start="00:00:11.350"><span class="ts">0:11.35</span> <span>Multiple large engines ignite, shooting bright plumes of fire downward.</span></li>
+<li data-start="00:00:18.420"><span class="ts">0:18.42</span> <span>The rocket rises vertically, trailing bright smoke.</span></li>
+<li data-start="00:00:45.550"><span class="ts">0:45.55</span> <span>A caption: Forty years later.</span></li>
+<li data-start="00:00:53.950"><span class="ts">0:53.95</span> <span>A caption: Simulation ready. The old man examines a glowing brain model.</span></li>
+<li data-start="00:01:02.650"><span class="ts">1:02.65</span> <span>The old man studies a brain model with a glowing ring. A title card: Tears of Steel.</span></li>
+<li data-start="00:01:09.920"><span class="ts">1:09.92</span> <span>Smoke rises over a dark city skyline.</span></li>
+<li data-start="00:01:14.080"><span class="ts">1:14.08</span> <span>A person lies still on a bed in a cluttered, dimly lit room.</span></li>
+<li data-start="00:01:19.380"><span class="ts">1:19.38</span> <span>Roboticist creates killer robots</span></li>
+</ol>
+<p class="hint">The same lines are the video's captions file, <a href="ad.vtt">ad.vtt</a> (WebVTT).</p>
+</section>
+
+<section aria-labelledby="h-numbers">
+<h2 id="h-numbers">This run's numbers</h2>
+<p class="panel"><span class="label">This run (demo, not a tag row)</span> One run (n = 1), on one card. It is not a tag run, and no number in the tag results comes from it. Every value below is read from this run's <a href="https://github.com/tedinroc/gapcaster/blob/stage2/samples/tears-of-steel-0-82/script.json">script.json</a>; the last column names the field.</p>
+<table class="numbers">
+<caption>This run (demo, not a tag row): <cite>Tears of Steel</cite>, 0–82.08 s, one Station</caption>
+<thead>
+<tr><th scope="col">Measure</th><th scope="col">This run</th><th scope="col">Field in <code>script.json</code> <code>metrics</code></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Description lines</th><td class="v"><span data-metric="lines_placed">9</span> placed; <span data-metric="fit_after_loop">9</span> fit their silence; <span data-metric="overflow_lines">0</span> over their gap</td><td class="f"><code>lines_placed</code>, <code>fit_after_loop</code>, <code>overflow_lines</code></td></tr>
+<tr><th scope="row">Fit on the first draft</th><td class="v"><span data-metric="first_try_fit">7</span> of <span data-metric="lines">9</span>; <span data-metric="rewrites">2</span> rewritten</td><td class="f"><code>first_try_fit</code>, <code>lines</code>, <code>rewrites</code></td></tr>
+<tr><th scope="row">Narration over the film's official subtitle cues</th><td class="v"><span data-metric="ad_overlap_with_reference_subtitles_s">0.35</span> s in all, against <span data-metric="reference_dialogue_cues">11</span> cues</td><td class="f"><code>ad_overlap_with_reference_subtitles_s</code>, <code>reference_dialogue_cues</code></td></tr>
+<tr><th scope="row">Narration over detected speech</th><td class="v"><span data-metric="ad_overlap_with_detected_dialogue_s">0.0</span> s</td><td class="f"><code>ad_overlap_with_detected_dialogue_s</code></td></tr>
+<tr><th scope="row">Narration</th><td class="v"><span data-metric="ad_seconds">27.1</span> s, in <span data-metric="usable_gap_seconds">42.2</span> s of usable silence</td><td class="f"><code>ad_seconds</code>, <code>usable_gap_seconds</code></td></tr>
+<tr><th scope="row">Lines flagged by the verifier</th><td class="v"><span data-metric="flagged_lines">0</span></td><td class="f"><code>flagged_lines</code></td></tr>
+<tr><th scope="row">Processing time</th><td class="v"><span data-metric="processing_seconds">47.7</span> s for the job, with the model server already running and no planted-error test</td><td class="f"><code>processing_seconds</code></td></tr>
+<tr><th scope="row">Processing per content minute</th><td class="v"><span data-metric="seconds_per_content_minute">34.8</span> s</td><td class="f"><code>seconds_per_content_minute</code></td></tr>
+</tbody>
+</table>
+<p class="hint">On a clip this short, the fixed costs of each job (preparing the clip, loading the speech and voice models) weigh more than on a full film, so the processing time per content minute here is not comparable with a full-film run.</p>
+
+<h3 id="h-how">How this run was made</h3>
+<ul>
+<li><strong>Command:</strong> <code>scripts/demo.sh station tears_of_steel_720p.mov <span class="nb">--start 0</span> <span class="nb">--end 82.08</span></code>, in a clean checkout of the tag <code>stage2-rc1</code> (commit <code>32c5e5e</code>), without <code class="nb">--inject</code>.</li>
+<li><strong>When:</strong> 1 December 2026, 03:42:53–03:43:44 UTC (11:42–11:43 in Taipei); exit code 0 (<code>demo.json</code>).</li>
+<li><strong>Where:</strong> the organiser's host, one Station: card 0 and its CPU socket. The job's container could see only card 0's device nodes. Card 0's model server was already running.</li>
+<li><strong>Which take:</strong> the third of three Station runs made that day with this command; the first two were a warm-up and an earlier take whose recording was cut off. The author chose this one for the video. The takes' records are in <a href="https://github.com/tedinroc/gapcaster/tree/stage2/results/stage2-rc1/recorded-2026-12-01">results/stage2-rc1/recorded-2026-12-01/</a>.</li>
+</ul>
+</section>
+
+<section aria-labelledby="h-links">
+<h2 id="h-links">Code, results and the video</h2>
+<ul>
+<li><strong>Video:</strong> <span class="tbd">VIDEO_URL_TBD</span> (the link is added on 3 December 2026).</li>
+<li><strong>Source code and documents:</strong> <a href="https://github.com/tedinroc/gapcaster/tree/stage2">github.com/tedinroc/gapcaster</a>, branch <code>stage2</code>.</li>
+<li><strong>A two-minute guide for judges:</strong> <a href="https://github.com/tedinroc/gapcaster/blob/stage2/docs/JUDGES.md">docs/JUDGES.md</a>.</li>
+<li><strong>Measured results of the tag runs (rows 0–13):</strong> <a href="https://github.com/tedinroc/gapcaster/blob/stage2/results/stage2-rc1/README.md">results/stage2-rc1/README.md</a> and <a href="https://github.com/tedinroc/gapcaster/blob/stage2/docs/RESULTS-B70.md">docs/RESULTS-B70.md</a>.</li>
+<li><strong>This run's files</strong> (<code>script.json</code>, <code>demo.json</code>, the certificate, the description as <code>.srt</code> and <code>.vtt</code>): <a href="https://github.com/tedinroc/gapcaster/tree/stage2/samples/tears-of-steel-0-82">samples/tears-of-steel-0-82/</a>.</li>
+</ul>
+</section>
+</main>
+<footer class="site-footer">
+<p><cite>Tears of Steel</cite> © Blender Foundation | mango.blender.org, licensed <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The clip on this page is a modified excerpt: the film's first 82.08 seconds, with GapCaster's synthetic English description mixed in and the picture from 74.08 to 79.38 seconds replaced by black. It is not endorsed by the Blender Foundation. Score by Joram Letwory (www.tearsofsteel.org), heard as part of the CC BY 3.0 film. The film's official subtitles were used only to measure overlap and are not on this page.</p>
+<p>GapCaster is made by Ted Chen, with AI coding assistance (Claude, Anthropic). Contact: tedinroc@gmail.com.</p>
+<p>This page loads nothing from other sites and sends nothing: no tracking, no cookies, no outside fonts or scripts.</p>
+</footer>
+</body>
+</html>

@@ -51,11 +51,29 @@ What it checks:
   Text   (also) no workers-dot-dev address anywhere; the inbox address appears only where it is
          allowed (assets/common.js, the submitting pages' and review pages' CSP, README.md and the
          tools).
+  Demo   demo/ (added 1 December 2026) is the English demo page for judges. It holds exactly
+         DEMO_FILES: index.html and demo.css, and a copy of the gapcaster repo's
+         samples/tears-of-steel-0-82/ (review.html, clip_with_ad.mp4, poster.jpg, ad.vtt,
+         lines/AD001-AD009.wav; English synthetic voice only). demo/index.html gets every page check
+         above (CSP connect-src 'none'; links resolve from demo/), its transcript equals the cues of
+         ad.vtt, it carries the label "this run (demo, not a tag row)", and it links nowhere in the
+         trial pages (Chinese synthetic voice) except ../assets/site.css. demo/review.html is the
+         sample's generated page with DEMO_REVIEW_HEAD added after <meta charset=utf-8> (and lang=en):
+         noindex, one CSP before the first script, connect-src 'none', its inline script allowed by
+         sha256 hash only, no network call or address, and every file it plays is in demo/. When the
+         sample folder is on disk (--demo-source, default ../../gapcaster/samples/tears-of-steel-0-82
+         from the site folder), the copies must equal it byte for byte, demo/review.html must equal the
+         patched sample page, and every number marked data-metric on demo/index.html must equal that
+         field of the sample's script.json metrics. VIDEO_URL_TBD on the page is a warning (the video
+         link is added on 3 December 2026). .gitignore must re-include the demo's video and line audio.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import importlib.util
+import json
 import re
 import sys
 import unicodedata
@@ -64,7 +82,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "consent.html", "listen.html", "write.html", "questions.html", "join.html", "kit.html",
-         "final.html"]
+         "final.html", "demo/index.html"]
 # Pages with a 送出 button: their CSP allows connect-src to the inbox origin, and nothing else.
 SUBMIT_PAGES = {"listen.html", "write.html", "final.html", "consent.html", "join.html"}
 # The one script that may talk to the network (GC.send), and where the inbox address is kept.
@@ -99,6 +117,29 @@ MAPPING = re.compile(r"版本[一二]\s*[＝=：:→]\s*(草稿|核可|撰稿人
 # Audio and video belong in media/ only (and only the files listed above).
 AV_SUFFIXES = {".mp3", ".m4a", ".m4b", ".wav", ".aac", ".ogg", ".oga", ".opus", ".flac", ".aif", ".aiff",
                ".caf", ".weba", ".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi", ".3gp"}
+# English demo for judges (1 December 2026), served at gapcaster-trial/demo/. Exactly these files: the page and
+# its stylesheet, and a copy of the gapcaster repo's samples/tears-of-steel-0-82/ (Tears of Steel 0-82.08 s,
+# drafted on the B70 with scripts/demo.sh on the tag stage2-rc1; English synthetic voice). review.html is that
+# folder's generated review page with DEMO_REVIEW_HEAD added after <meta charset=utf-8> and lang=en on <html>;
+# every other copy is byte for byte.
+DEMO_PAGE = "demo/index.html"
+DEMO_REVIEW = "demo/review.html"
+DEMO_COPIES = ["clip_with_ad.mp4", "poster.jpg", "ad.vtt"] + [f"lines/AD{i:03d}.wav" for i in range(1, 10)]
+DEMO_FILES = {DEMO_PAGE, "demo/demo.css", DEMO_REVIEW} | {f"demo/{f}" for f in DEMO_COPIES}
+DEMO_SOURCE = SITE.parent.parent / "gapcaster" / "samples" / "tears-of-steel-0-82"   # default --demo-source
+DEMO_REVIEW_CSP = ("default-src 'self'; script-src {hashes}; style-src 'self' 'unsafe-inline'; "
+                   "img-src 'self' data:; media-src 'self'; connect-src 'none'; form-action 'none'; "
+                   "base-uri 'none'; object-src 'none'")
+DEMO_REVIEW_HEAD = ('<meta name=robots content="noindex, nofollow"><meta name=referrer content=no-referrer>'
+                    '<meta http-equiv="Content-Security-Policy" content="{csp}">')
+DEMO_REVIEW_FROM = "<!doctype html><meta charset=utf-8>"
+DEMO_REVIEW_TO = "<!doctype html><html lang=en><meta charset=utf-8>"
+DEMO_LABEL = "this run (demo, not a tag row)"
+DEMO_PLACEHOLDER = "VIDEO_URL_TBD"
+# The demo sends judges nowhere in the trial pages (they use a Chinese synthetic voice); only the stylesheet.
+DEMO_PARENT_REFS = {"../assets/site.css"}
+NET_PATTERNS = (r"\bfetch\s*\(", r"XMLHttpRequest", r"sendBeacon", r"WebSocket", r"EventSource", r"\bimport\s*\(",
+                r"https?://")
 # Anything from stage2/pilot-private/ (the round-2 sets, the order key, the roster, values and
 # private word lists). Matched case-insensitively against the whole path.
 PRIVATE_PATH_PARTS = ("round2-audio", "pilot-private")
@@ -344,11 +385,12 @@ def check_page(name: str) -> PageChecker | None:
     for prev, cur in zip(p.headings, p.headings[1:]):
         if cur > prev + 1:
             err(f"{name}: heading level jumps from h{prev} to h{cur}")
+    base = path.parent  # relative links resolve from the page's own folder (the site root, or demo/)
     for src in p.srcs:
         if re.match(r"^(https?:)?//", src):
             err(f"{name}: external resource {src}")
         elif src and not src.startswith(("data:", "#")):
-            target = SITE / src.split("#")[0].split("?")[0]
+            target = base / src.split("#")[0].split("?")[0]
             if not target.exists():
                 (err if not src.startswith("media/") else warn)(f"{name}: {src} does not exist yet")
     for href in p.links:
@@ -359,7 +401,7 @@ def check_page(name: str) -> PageChecker | None:
         elif href.startswith(("mailto:", "tel:", "#")) or not href:
             continue
         else:
-            target = SITE / href.split("#")[0].split("?")[0]
+            target = base / href.split("#")[0].split("?")[0]
             if not target.exists():
                 (warn if href.startswith("media/") else err)(f"{name}: link to missing {href}")
     return p
@@ -443,10 +485,10 @@ def check_js() -> None:
 
 
 def check_css() -> None:
-    for path in sorted((SITE / "assets").glob("*.css")):
+    for path in sorted((SITE / "assets").glob("*.css")) + sorted((SITE / "demo").glob("*.css")):
         text = path.read_text(encoding="utf-8")
         if re.search(r"@import|url\(\s*['\"]?(https?:)?//", text):
-            err(f"assets/{path.name}: external import or url()")
+            err(f"{path.relative_to(SITE).as_posix()}: external import or url()")
 
 
 def text_files():
@@ -496,6 +538,13 @@ def check_media() -> None:
                        if "_edited" in name else "")
                 err(f"{rel}: not one of the review-page files (review/A-1, A-2, B-1, B-2: review_pilot.html, "
                     f"clip.mp4, clip_with_ad.mp4, lines/AD###.wav; clip.zh-TW.vtt for clip A).{why}")
+            continue
+        if rel.startswith("demo/"):
+            if p.name.startswith("."):
+                warn(f"{rel}: hidden file in demo/ (delete it before publishing)")
+            elif rel not in DEMO_FILES:
+                err(f"{rel}: not one of the demo files ({', '.join(sorted(DEMO_FILES))}). The demo holds only "
+                    "the English 0-82 s Tears of Steel sample and its page")
             continue
         if p.suffix.lower() in AV_SUFFIXES and not rel.startswith("media/"):
             err(f"{rel}: audio or video outside media/. Only the listed public media files may be "
@@ -570,6 +619,182 @@ def check_review() -> None:
                 warn(f"{d}/review_pilot.html: {ref} does not exist yet")
 
 
+def inline_scripts(text: str) -> list[str]:
+    """The bodies of a page's inline scripts that run (JSON data blocks and src= scripts excluded)."""
+    out = []
+    for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", text, re.S | re.I):
+        if re.search(r"\bsrc\s*=", attrs) or re.search(r"type\s*=\s*\"?application/(ld\+)?json", attrs, re.I):
+            continue
+        out.append(body)
+    return out
+
+
+def demo_review_csp(text: str) -> str:
+    """The demo review page's CSP: its inline scripts allowed by sha256 hash only, connect-src 'none'."""
+    hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(b.encode("utf-8")).digest()).decode() + "'"
+              for b in inline_scripts(text)]
+    return DEMO_REVIEW_CSP.format(hashes=" ".join(hashes) or "'none'")
+
+
+def demo_review_from_sample(sample: str) -> str | None:
+    """What demo/review.html must be, given the sample's generated review.html."""
+    if not sample.startswith(DEMO_REVIEW_FROM):
+        return None
+    head = DEMO_REVIEW_HEAD.format(csp=demo_review_csp(sample))
+    return DEMO_REVIEW_TO + head + sample[len(DEMO_REVIEW_FROM):]
+
+
+def vtt_cues(text: str) -> list[tuple[str, str]]:
+    """(start, text) of each cue of a WebVTT file."""
+    cues = []
+    for block in re.split(r"\n\s*\n", text.replace("\r\n", "\n")):
+        lines = block.strip().split("\n")
+        for i, ln in enumerate(lines):
+            m = re.match(r"^(\d{2}:\d{2}:\d{2}\.\d{3}) --> \d{2}:\d{2}:\d{2}\.\d{3}", ln)
+            if m:
+                cues.append((m.group(1), " ".join(x.strip() for x in lines[i + 1:]).strip()))
+                break
+    return cues
+
+
+def check_demo_review() -> None:
+    """demo/review.html: the sample's generated review page, sealed: noindex, one CSP before the first script
+    with connect-src 'none' and its inline script by hash, no network call or address, and everything it plays
+    is a demo file next to it."""
+    page = SITE / DEMO_REVIEW
+    if not page.exists():
+        return
+    text = page.read_text(encoding="utf-8")
+    if not re.search(r"<html lang=\"?en\"?>", text):
+        err(f"{DEMO_REVIEW}: <html lang=en> missing")
+    if not re.search(r"<meta name=\"?robots\"? content=\"?noindex", text):
+        err(f"{DEMO_REVIEW}: no robots noindex meta")
+    csps = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', text)
+    want = demo_review_csp(text)
+    if len(csps) != 1 or csps[0] != want:
+        err(f"{DEMO_REVIEW}: needs exactly one CSP meta, equal to: {want}")
+    elif text.find('<meta http-equiv="Content-Security-Policy"') > text.find("<script"):
+        err(f"{DEMO_REVIEW}: the CSP meta must come before the first script")
+    if csps and csp_directives(csps[0]).get("connect-src") != ["'none'"]:
+        err(f"{DEMO_REVIEW}: CSP connect-src must be exactly 'none' (the demo sends nothing)")
+    for k, vals in (csp_directives(csps[0]) if csps else {}).items():
+        for v in vals:
+            if re.match(r"^(https?:|wss?:|\*|blob:)", v) or (k == "script-src" and v == "'unsafe-inline'"):
+                err(f"{DEMO_REVIEW}: CSP {k} allows {v}")
+    if re.search(r"<script\b[^>]*\bsrc\s*=", text, re.I):
+        err(f"{DEMO_REVIEW}: loads a script file (the demo review page is self-contained)")
+    inline = "".join(inline_scripts(text))
+    for pat in NET_PATTERNS:
+        if re.search(pat, inline):
+            err(f"{DEMO_REVIEW}: its inline script has a network call or address ({pat})")
+    markup = re.sub(r"data:[^\"']*", "data:", re.sub(r"<script\b[^>]*>.*?</script>", "", text, flags=re.S | re.I))
+    if re.search(r"https?://", markup):
+        err(f"{DEMO_REVIEW}: names a network address")
+    m = re.search(r"<[a-zA-Z][^>]*?\s(on[a-z]+)\s*=", markup)
+    if m:
+        err(f"{DEMO_REVIEW}: inline event handler {m.group(1)}= (blocked by the CSP)")
+    for ref in re.findall(r"\b(?:src|href|poster)=[\"']?([^\"'\s>]*)", markup):
+        if not ref or ref.startswith(("data:", "#", "blob:")):
+            continue
+        if re.match(r"^(https?:)?//", ref) or f"demo/{ref}" not in DEMO_FILES:
+            err(f"{DEMO_REVIEW}: {ref} is not a demo file next to it")
+        elif not (SITE / "demo" / ref).exists():
+            err(f"{DEMO_REVIEW}: {ref} does not exist")
+
+
+def check_demo_page() -> None:
+    """demo/index.html beyond the page checks: the player, the transcript (= ad.vtt), the label, no trial links."""
+    page = SITE / DEMO_PAGE
+    if not page.exists():
+        return
+    text = page.read_text(encoding="utf-8")
+    videos = re.findall(r"<video\b[^>]*>", text)
+    if len(videos) != 1:
+        err(f"{DEMO_PAGE}: expected one <video>, found {len(videos)}")
+    else:
+        v = videos[0]
+        for need in ('poster="poster.jpg"', 'preload="none"'):
+            if need not in v:
+                err(f"{DEMO_PAGE}: the <video> needs {need}")
+    if '<source src="clip_with_ad.mp4" type="video/mp4">' not in text:
+        err(f"{DEMO_PAGE}: the <video> must play clip_with_ad.mp4")
+    track = re.search(r"<track\b[^>]*>", text)
+    if not track or not all(x in track.group(0) for x in ('kind="captions"', 'src="ad.vtt"', 'srclang="en"', "default")):
+        err(f"{DEMO_PAGE}: needs <track kind=\"captions\" src=\"ad.vtt\" srclang=\"en\" ... default>")
+    if 'href="review.html"' not in text:
+        err(f"{DEMO_PAGE}: no link to the describer's review page (review.html)")
+    if DEMO_LABEL not in re.sub(r"<[^>]+>", "", text).lower():
+        err(f"{DEMO_PAGE}: the run's numbers must be labelled \"{DEMO_LABEL}\"")
+    for ref in re.findall(r"\b(?:src|href|poster)=\"([^\"]*)\"", text):
+        if ref.startswith("../") and ref not in DEMO_PARENT_REFS:
+            err(f"{DEMO_PAGE}: links to {ref}; the demo links nowhere in the trial pages (Chinese synthetic "
+                f"voice), only {', '.join(sorted(DEMO_PARENT_REFS))}")
+    for frag in re.findall(r"href=\"#([^\"]+)\"", text):
+        if not re.search(rf"\bid=\"{re.escape(frag)}\"", text):
+            err(f"{DEMO_PAGE}: link to #{frag}, which is no id on the page")
+    vtt = SITE / "demo" / "ad.vtt"
+    if vtt.exists():
+        cues = vtt_cues(vtt.read_text(encoding="utf-8"))
+        items = [(s, re.sub(r"\s+", " ", re.sub(r"<span class=\"ts\">[^<]*</span>|<[^>]+>", "", body)).strip())
+                 for s, body in re.findall(r"<li data-start=\"([0-9:.]+)\">(.*?)</li>", text, re.S)]
+        if [c[0] for c in cues] != [i[0] for i in items]:
+            err(f"{DEMO_PAGE}: the transcript's start times differ from ad.vtt's cues")
+        for (start, cue), (_, item) in zip(cues, items):
+            if item != cue:
+                err(f"{DEMO_PAGE}: transcript line at {start} differs from ad.vtt: {item!r} vs {cue!r}")
+    if DEMO_PLACEHOLDER in text:
+        warn(f"{DEMO_PAGE}: {DEMO_PLACEHOLDER} is still on the page (the video link is added on 3 December 2026)")
+
+
+def check_demo_sync(source: Path) -> None:
+    """The demo's copies equal the gapcaster sample folder, and the page's numbers equal its script.json."""
+    if not (SITE / "demo").exists():
+        return
+    if not source.is_dir():
+        warn(f"demo/: the sample folder {source.name}/ was not found (--demo-source); copies and numbers not compared")
+        return
+    for f in DEMO_COPIES:
+        a, b = SITE / "demo" / f, source / f
+        if a.exists() and b.exists() and a.read_bytes() != b.read_bytes():
+            err(f"demo/{f} differs from the sample's {f}: copy it again")
+    rp = SITE / DEMO_REVIEW
+    if rp.exists() and (source / "review.html").exists():
+        want = demo_review_from_sample((source / "review.html").read_text(encoding="utf-8"))
+        if want is None:
+            err(f"the sample's review.html does not start with {DEMO_REVIEW_FROM!r}: update DEMO_REVIEW_FROM")
+        elif rp.read_text(encoding="utf-8") != want:
+            err(f"{DEMO_REVIEW} is not the sample's review.html with DEMO_REVIEW_HEAD added (copy it again: replace "
+                f"{DEMO_REVIEW_FROM!r} with {DEMO_REVIEW_TO!r} followed by DEMO_REVIEW_HEAD)")
+    page = SITE / DEMO_PAGE
+    sj = source / "script.json"
+    if not (page.exists() and sj.exists()):
+        return
+    metrics = json.loads(sj.read_text(encoding="utf-8")).get("metrics", {})
+    text = page.read_text(encoding="utf-8")
+    marked = re.findall(r"<span data-metric=\"([a-z_.]+)\">([^<]*)</span>", text)
+    if not marked:
+        err(f"{DEMO_PAGE}: no number is marked data-metric (each must trace to script.json)")
+    for field, shown in marked:
+        val = metrics
+        for part in field.split("."):
+            val = val.get(part) if isinstance(val, dict) else None
+        if val is None or isinstance(val, (dict, list)):
+            err(f"{DEMO_PAGE}: data-metric={field!r} is not a number in the sample's script.json metrics")
+        elif shown.strip() != str(val):
+            err(f"{DEMO_PAGE}: {field} shows {shown.strip()!r}; script.json metrics has {val}")
+    dj = source / "demo.json"
+    if dj.exists():
+        demo = json.loads(dj.read_text(encoding="utf-8"))
+        for key in ("start_utc", "end_utc"):
+            t = str(demo.get(key, ""))[11:19]
+            if t and t not in text:
+                err(f"{DEMO_PAGE}: demo.json {key} ({t} UTC) is not on the page")
+        if demo.get("commit") and demo["commit"][:7] not in text:
+            err(f"{DEMO_PAGE}: demo.json commit {demo['commit'][:7]} is not on the page")
+        if demo.get("tag") and demo["tag"] not in text:
+            err(f"{DEMO_PAGE}: demo.json tag {demo['tag']} is not on the page")
+
+
 # Pages and documents participants read. After removing {{NAME}} placeholders (reported
 # separately), no brace may remain: a leftover such as {LINE ID x} means a placeholder was
 # filled inside a Python f-string or similar and the braces would be read aloud.
@@ -612,7 +837,8 @@ def check_text(forbid: list[str], prepublish: bool) -> None:
                 err(f"{rel}: contains a private word from the forbid file")
         for m in email_re.finditer(text):
             emails.setdefault(m.group(0), set()).add(rel)
-        revealing = REVEALING_FILES if rel in REVIEW_PAGES else REVEALING
+        # The demo review page, like the trial review pages, uses the line status "appro" + "ved" in its code.
+        revealing = REVEALING_FILES if rel in REVIEW_PAGES or rel == DEMO_REVIEW else REVEALING
         if rel != "tools/check.py" and revealing.search(text):
             err(f"{rel}: names or maps a round-2 version ({revealing.search(text).group(0)!r}); "
                 "which version is which may only be written in stage2/pilot-private/")
@@ -667,6 +893,9 @@ def check_gitignore() -> None:
         for f in ("clip.mp4", "clip_with_ad.mp4", "lines/AD*.wav"):
             if f"!{d}/{f}" not in lines:
                 err(f".gitignore does not re-include the review-page file {d}/{f} (add the line !{d}/{f})")
+    for f in ("demo/clip_with_ad.mp4", "demo/lines/AD*.wav"):
+        if f"!{f}" not in lines:
+            err(f".gitignore does not re-include the demo file {f} (add the line !{f})")
 
 
 def load_build():
@@ -804,6 +1033,9 @@ def main() -> int:
                     help="after 22:00 on 29 November 2026: like --prepublish, but the trial-only Chinese "
                          "synthetic voice (media/*_ad.mp3, review/) must be gone")
     ap.add_argument("--forbid-file")
+    ap.add_argument("--demo-source", default=str(DEMO_SOURCE),
+                    help="the gapcaster repo's samples/tears-of-steel-0-82/ folder that demo/ copies "
+                         "(default: ../../gapcaster/samples/tears-of-steel-0-82 from the site folder)")
     args = ap.parse_args()
     if args.after_trial:
         args.prepublish = True
@@ -816,6 +1048,9 @@ def main() -> int:
     check_css()
     check_media()
     check_review()
+    check_demo_review()
+    check_demo_page()
+    check_demo_sync(Path(args.demo_source))
     check_text(forbid, args.prepublish)
     check_sync()
     if not (SITE / ".nojekyll").exists():
@@ -827,6 +1062,9 @@ def main() -> int:
                 continue
             if not (SITE / m).exists():
                 err(f"missing media file {m}")
+        for f in sorted(DEMO_FILES):
+            if not (SITE / f).exists():
+                err(f"missing demo file {f}")
     if args.after_trial:
         for m in TRIAL_ONLY_MEDIA:
             if (SITE / m).exists():
