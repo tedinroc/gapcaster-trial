@@ -94,6 +94,9 @@ PAGES = ["index.html", "consent.html", "listen.html", "write.html", "questions.h
          "final.html", "demo/index.html"]
 # Pages with a 送出 button: their CSP allows connect-src to the inbox origin, and nothing else.
 SUBMIT_PAGES = {"listen.html", "write.html", "final.html", "consent.html", "join.html"}
+# Trial pages with the Chinese/English switch (site v6); the demo is English only.
+LANG_PAGES = {"index.html", "consent.html", "listen.html", "write.html", "questions.html", "join.html", "kit.html",
+              "final.html"}
 # The one script that may talk to the network (GC.send), and where the inbox address is kept.
 NETWORK_JS = "assets/common.js"
 INBOX_RE = re.compile(r'var GC_INBOX = "(https://[a-z0-9.-]+)(/api/submit)";')
@@ -370,6 +373,15 @@ def check_page(name: str) -> PageChecker | None:
             err(f"{name}: submits, but has no 送出 button (id=\"send\")")
         if not re.search(r'id="send-status"[^>]*role="status"[^>]*aria-live="polite"', text):
             err(f"{name}: the 送出 status (id=\"send-status\") must be role=status, aria-live=polite")
+    # Site v6 (2 December 2026): every trial page (not the English demo) has the language switch, loads
+    # assets/lang.js before anything else draws, and names the contact address in its footer.
+    if name in LANG_PAGES:
+        if "assets/lang.js" not in p.srcs:
+            err(f"{name}: does not load assets/lang.js (the Chinese/English switch)")
+        if "data-lang-switch" not in text:
+            err(f"{name}: has no language switch (a[data-lang-switch])")
+        if 'href="mailto:tedinroc@gmail.com"' not in text.split('<footer', 1)[-1]:
+            err(f"{name}: the footer does not give the contact address (consistent help on every page)")
     if "noindex" not in p.meta.get("robots", "").lower():
         err(f"{name}: no <meta name=\"robots\" content=\"noindex, nofollow\">")
     if "user-scalable=no" in p.meta.get("viewport", "") or "maximum-scale" in p.meta.get("viewport", ""):

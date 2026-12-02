@@ -22,8 +22,10 @@
     3: [["A", 2, "review"], ["B", 1, "review"], ["A", 1, "write"], ["B", 2, "write"]],
     4: [["A", 2, "write"], ["B", 1, "write"], ["A", 1, "review"], ["B", 2, "review"]]
   };
-  var FIRST = { 1: "從零撰寫", 2: "修改草稿", 3: "修改草稿", 4: "從零撰寫" };
-  var HALF = { 1: "前半", 2: "後半" };
+  var L = GC.L;
+  var FIRST = GC.EN ? { 1: "writing from scratch", 2: "revising the draft", 3: "revising the draft", 4: "writing from scratch" }
+    : { 1: "從零撰寫", 2: "修改草稿", 3: "修改草稿", 4: "從零撰寫" };
+  var HALF = GC.EN ? { 1: "first half", 2: "second half" } : { 1: "前半", 2: "後半" };
 
   var params = GC.readParams();
   var code = GC.cleanCode(params.code);
@@ -51,7 +53,7 @@
   }
 
   var open = GC.isOpenCode(code);
-  var who = "你的代號：" + code + "。";
+  var who = L("你的代號：" + code + "。", "Your code: " + code + ". ");
   if (!GC.validCode(code)) {
     // A link with a code of the wrong form: ask for the code again instead of listing steps.
     $("who").textContent = GC.CODE_HELP;
@@ -59,14 +61,15 @@
     GC.watchHash(["code", "row"]);
     return;
   }
-  if (open) who += "你是公開參加（沒有酬勞）。請記下這個代號：要刪除資料時告訴 Ted。";
+  if (open) who += L("你是公開參加（沒有酬勞）。請記下這個代號：要刪除資料時告訴 Ted。", "You are taking part openly (unpaid). Please note this code: tell it to Ted if you want your data deleted.");
   // No consent prompt here: consent is given once (同意並送出 on join.html or consent.html) and is
   // already at the inbox; the pages with 送出 only show a note when this device has no record.
   $("who").textContent = who;
 
   if (open && !GC.rowForCode(code)) {
     // A listener's code (OL-) opened here by mistake.
-    $("who").textContent = "代號 " + code + " 是聽眾的代號（OL- 開頭），這一頁是撰稿人用的。聽眾請用參加頁給你的聆聽頁連結。";
+    $("who").textContent = L("代號 " + code + " 是聽眾的代號（OL- 開頭），這一頁是撰稿人用的。聽眾請用參加頁給你的聆聽頁連結。",
+      "Code " + code + " is a listener's code (OL-); this page is for describers. Listeners, please use the listening-page link from the join page.");
     return;
   }
   if (open) {
@@ -94,19 +97,20 @@
     // Invited describer without a row in the link: Ted's letter has the order.
     $("invited-section").hidden = false;
     $("invited-final").setAttribute("href", finalHref);
+    $("invited-final-en").setAttribute("href", GC.link(finalHref));
     return;
   }
 
   function clipName(parent, clip) {
     if (clip === "A") {
-      parent.appendChild(document.createTextNode("片段 A（"));
+      parent.appendChild(document.createTextNode(L("片段 A（", "Clip A (")));
       var en = document.createElement("span");
       en.lang = "en";
       en.textContent = "Tears of Steel";
       parent.appendChild(en);
-      parent.appendChild(document.createTextNode("）"));
+      parent.appendChild(document.createTextNode(L("）", ")")));
     } else {
-      parent.appendChild(document.createTextNode("片段 B（《Spring》）"));
+      parent.appendChild(document.createTextNode(L("片段 B（《Spring》）", "Clip B (Spring)")));
     }
   }
 
@@ -130,24 +134,36 @@
     var p = document.createElement("p");
     var a = document.createElement("a");
     a.setAttribute("href", href);
-    a.appendChild(document.createTextNode("第 " + n + " 步："));
+    a.appendChild(document.createTextNode(L("第 " + n + " 步：", "Step " + n + ": ")));
     labelParts(a);
     p.appendChild(a);
     if (rec) {
       var done = document.createElement("strong");
-      done.textContent = "（這臺裝置已送出：" + GC.taipeiTime(rec.received_at) + "）";
+      done.textContent = L("（這臺裝置已送出：" + GC.taipeiTime(rec.received_at) + "）", "(sent from this device: " + GC.taipeiTime(rec.received_at) + ")");
       p.appendChild(document.createTextNode(" "));
       p.appendChild(done);
     }
     li.appendChild(p);
     var d = document.createElement("p");
     d.className = "hint";
-    d.textContent = desc;
+    var parts = GC.EN ? desc.split("送出記錄") : [desc];
+    d.appendChild(document.createTextNode(parts[0]));
+    if (parts.length > 1) {
+      var zh = document.createElement("span");
+      zh.lang = "zh-Hant-TW";
+      zh.textContent = "送出記錄";
+      d.appendChild(zh);
+      d.appendChild(document.createTextNode(parts[1]));
+    }
     li.appendChild(d);
     list.appendChild(li);
   }
 
-  $("row-text").textContent = (open
+  $("row-text").textContent = GC.EN
+    ? (open ? "The page assigned you order " + row + " of four at random. The order follows from your code, so it is the same on any device. "
+            : "This is order " + row + ", arranged for you by Ted. ") +
+      "Start with " + FIRST[row] + " for both clips, then do the other kind. Please keep to this order."
+    : (open
     ? "網頁為你隨機分配了第 " + row + " 種順序（共四種）。順序由代號決定，在任何裝置上打開都一樣。"
     : "這是 Ted 為你排的第 " + row + " 種順序。") +
     "先做「" + FIRST[row] + "」，兩段片都做完，再做另一種。請照順序做。";
@@ -158,13 +174,16 @@
     var write = task === "write";
     addStep(list, i + 1, function (a) {
       clipName(a, clip);
-      a.appendChild(document.createTextNode(HALF[half] + "，" + (write ? "從零撰寫" : "修改 GapCaster 的草稿")));
-    }, stepHref(step), write
-      ? "在撰寫頁看這一半的影片，自己寫口述影像，頁面會計時。做完按「送出撰寫內容」。"
-      : "在審閱頁逐句標記「正確、小錯、錯」，並修改 GapCaster 的草稿，頁面會自動計時。做完按「送出記錄」。",
+      a.appendChild(document.createTextNode(GC.EN ? ", " + HALF[half] + ", " + (write ? "write from scratch" : "revise GapCaster's draft")
+        : HALF[half] + "，" + (write ? "從零撰寫" : "修改 GapCaster 的草稿")));
+    }, GC.link(stepHref(step)), write
+      ? L("在撰寫頁看這一半的影片，自己寫口述影像，頁面會計時。做完按「送出撰寫內容」。",
+          "On the writing page, watch this half and write your own audio description; the page times you. When done, press \u201cSend your writing\u201d.")
+      : L("在審閱頁逐句標記「正確、小錯、錯」，並修改 GapCaster 的草稿，頁面會自動計時。做完按「送出記錄」。",
+          "On the review page (in Chinese), mark each line \u201ccorrect, minor error, error\u201d and revise GapCaster's draft; the page times you. When done, press the send-record button (送出記錄)."),
       receipt(write ? "write" : "review", clip + half));
   });
-  addStep(list, 5, function (a) { a.appendChild(document.createTextNode("最後的問題")); }, finalHref,
-    "四個半段都做完以後，回答幾個問題，再按「送出回答」。", receipt("writer-final", ""));
+  addStep(list, 5, function (a) { a.appendChild(document.createTextNode(L("最後的問題", "Final questions"))); }, GC.link(finalHref),
+    L("四個半段都做完以後，回答幾個問題，再按「送出回答」。", "After all four halves, answer a few questions, then press \u201cSend answers\u201d."), receipt("writer-final", ""));
   $("steps-section").hidden = false;
 })();

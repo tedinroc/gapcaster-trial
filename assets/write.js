@@ -23,8 +23,9 @@
     B1: 0,
     B2: "46.25"
   };
-  var CLIP_TITLE = { A: "片段 A：Tears of Steel", B: "片段 B：《Spring》" };
-  var HALF_NAME = { "1": "前半", "2": "後半" };
+  var L = GC.L;
+  var CLIP_TITLE = GC.EN ? { A: "Clip A: Tears of Steel", B: "Clip B: Spring" } : { A: "片段 A：Tears of Steel", B: "片段 B：《Spring》" };
+  var HALF_NAME = GC.EN ? { "1": "first half", "2": "second half" } : { "1": "前半", "2": "後半" };
 
   // Another personal link opened in this tab (different code, clip or half) must not reuse this
   // half's text and timer.
@@ -55,8 +56,8 @@
     var cl = $("in-clip-a").checked ? "A" : ($("in-clip-b").checked ? "B" : "");
     var h = $("in-half-1").checked ? "1" : ($("in-half-2").checked ? "2" : "");
     if (!c || !cl || !h) {
-      $("who").textContent = "請填代號，並選擇片段和哪一半。";
-      GC.announce(statusEl, "請填代號，並選擇片段和哪一半。");
+      $("who").textContent = L("請填代號，並選擇片段和哪一半。", "Please enter your code and choose the clip and the half.");
+      GC.announce(statusEl, L("請填代號，並選擇片段和哪一半。", "Please enter your code and choose the clip and the half."));
       if (!c) $("in-code").focus();
       return;
     }
@@ -73,7 +74,7 @@
 
   if (!code || !clip || !half) {
     $("setup").hidden = false;
-    if (badLinkCode) $("who").textContent = "連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。";
+    if (badLinkCode) $("who").textContent = L("連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。", "The code in the link cannot be used. " + GC.CODE_HELP + " Please enter your code below.");
     if (code) $("in-code").value = code;
     if (clip) $("in-clip-" + clip.toLowerCase()).checked = true;
     if (half) $("in-half-" + half).checked = true;
@@ -91,9 +92,10 @@
   var mediaPath = "media/write/" + clip + "_h" + half + ".mp4";
   // Heading with the English title marked as English for screen readers.
   var heading = $("h-clip");
+  heading.removeAttribute("data-en"); // assets/lang.js must not overwrite the clip and half named here
   heading.textContent = "";
   if (clip === "A") {
-    heading.appendChild(document.createTextNode("片段 A："));
+    heading.appendChild(document.createTextNode(L("片段 A：", "Clip A: ")));
     var en = document.createElement("span");
     en.lang = "en";
     en.textContent = "Tears of Steel";
@@ -101,7 +103,7 @@
   } else {
     heading.appendChild(document.createTextNode(CLIP_TITLE[clip]));
   }
-  heading.appendChild(document.createTextNode("，" + HALF_NAME[half]));
+  heading.appendChild(document.createTextNode(L("，", ", ") + HALF_NAME[half]));
   video.setAttribute("src", mediaPath);
   if (clip === "A") {
     var track = document.createElement("track");
@@ -139,7 +141,8 @@
     return GC.pad(Math.floor(t / 3600)) + ":" + GC.pad(Math.floor(t / 60) % 60) + ":" + GC.pad(t % 60);
   }
 
-  var STATE_TEXT = { idle: "還沒開始", running: "計時中", paused: "已暫停", finished: "已完成" };
+  var STATE_TEXT = GC.EN ? { idle: "Not started", running: "Timing", paused: "Paused", finished: "Finished" }
+    : { idle: "還沒開始", running: "計時中", paused: "已暫停", finished: "已完成" };
 
   function render() {
     var st = state();
@@ -148,7 +151,7 @@
     $("t-start").disabled = st !== "idle";
     $("t-pause").disabled = st !== "running";
     $("t-resume").disabled = !(st === "paused" || st === "finished");
-    $("t-resume").textContent = st === "finished" ? "繼續（取消完成）" : "繼續";
+    $("t-resume").textContent = st === "finished" ? L("繼續（取消完成）", "Resume (undo finish)") : L("繼續", "Resume");
     $("t-finish").disabled = !(st === "running" || st === "paused");
     if (st === "running" && !tickHandle) {
       tickHandle = window.setInterval(function () {
@@ -171,13 +174,13 @@
     timer.segments.push({ s: Date.now(), e: null });
     timer.lastTick = Date.now();
     render(); save();
-    GC.announce(statusEl, "開始計時。");
+    GC.announce(statusEl, L("開始計時。", "Timer started."));
     $("t-pause").focus();
   });
   $("t-pause").addEventListener("click", function () {
     closeOpenSegment(Date.now());
     render(); save();
-    GC.announce(statusEl, "已暫停計時。");
+    GC.announce(statusEl, L("已暫停計時。", "Timer paused."));
     $("t-resume").focus();
   });
   $("t-resume").addEventListener("click", function () {
@@ -185,7 +188,7 @@
     timer.segments.push({ s: Date.now(), e: null });
     timer.lastTick = Date.now();
     render(); save();
-    GC.announce(statusEl, "繼續計時。");
+    GC.announce(statusEl, L("繼續計時。", "Timer resumed."));
     $("t-pause").focus();
   });
   function finish() {
@@ -196,7 +199,8 @@
   }
   $("t-finish").addEventListener("click", function () {
     finish();
-    GC.announce(statusEl, "已完成，共計時 " + fmtClock(activeMs()) + "。請到「交回」按「送出撰寫內容」。");
+    GC.announce(statusEl, L("已完成，共計時 " + fmtClock(activeMs()) + "。請到「交回」按「送出撰寫內容」。",
+      "Finished; timed " + fmtClock(activeMs()) + " in all. Please go to \u201cHand in\u201d and press \u201cSend your writing\u201d."));
     $("send").focus();
   });
 
@@ -230,8 +234,9 @@
 
   function updateLineInfo() {
     var p = parseLines(textEl.value);
-    var msg = "目前 " + p.lines.length + " 行有時間。";
-    if (p.unparsed.length) msg += "有 " + p.unparsed.length + " 行沒有時間或格式不符，下載時仍會保留原文。";
+    var msg = L("目前 " + p.lines.length + " 行有時間。", p.lines.length + " line(s) with a time so far. ");
+    if (p.unparsed.length) msg += L("有 " + p.unparsed.length + " 行沒有時間或格式不符，下載時仍會保留原文。",
+      p.unparsed.length + " line(s) have no time or a wrong format; their text is still kept.");
     $("line-info").textContent = msg;
   }
 
@@ -245,7 +250,7 @@
     textEl.focus();
     textEl.setSelectionRange(pos, pos);
     save(); updateLineInfo();
-    GC.announce(statusEl, "已插入時間 " + stamp.trim());
+    GC.announce(statusEl, L("已插入時間 ", "Inserted the time ") + stamp.trim());
   }
 
   $("insert-time").addEventListener("click", insertTime);
@@ -274,10 +279,11 @@
       // their own tool while this tab is closed or unloaded. Breaks without "pause" go in the note.
       var last = timer.segments[timer.segments.length - 1];
       if (last && last.e === null) {
-        return "已恢復這臺裝置上之前的內容。離開這一頁的期間，計時仍在進行；如果中間休息時沒有按暫停，請在計時備註寫下大約休息多久。";
+        return L("已恢復這臺裝置上之前的內容。離開這一頁的期間，計時仍在進行；如果中間休息時沒有按暫停，請在計時備註寫下大約休息多久。",
+          "Your earlier work on this device is restored. The timer kept running while you were away; if you took a break without pressing Pause, note roughly how long in the timer note.");
       }
     }
-    return "已恢復這臺裝置上之前的內容。";
+    return L("已恢復這臺裝置上之前的內容。", "Your earlier work on this device is restored.");
   }
 
   // --- Download -----------------------------------------------------------------
@@ -328,11 +334,12 @@
   $("download").addEventListener("click", function () {
     var st = state();
     if (st === "running" || st === "paused") {
-      var finishNow = window.confirm("你還沒有按「完成」。\n按「確定」：先結束計時再下載。\n按「取消」：下載目前的進度，計時不會停。");
+      var finishNow = window.confirm(L("你還沒有按「完成」。\n按「確定」：先結束計時再下載。\n按「取消」：下載目前的進度，計時不會停。",
+        "You have not pressed Finish.\nOK: stop the timer, then download.\nCancel: download your progress; the timer keeps running."));
       if (finishNow) finish();
     }
     var name = download();
-    GC.announce(statusEl, "已下載 " + name + "。請用 email 附件寄給 Ted。");
+    GC.announce(statusEl, L("已下載 " + name + "。請用 email 附件寄給 Ted。", "Downloaded " + name + ". Please e-mail it to Ted as an attachment."));
   });
 
   // --- Send ---------------------------------------------------------------------
@@ -350,7 +357,8 @@
       var st = state();
       if (st === "running" || st === "paused") {
         // 取消 means do not send (the usual meaning of Cancel). To send part-way, press 完成 first.
-        if (!window.confirm("你還沒有按「完成」。\n按「確定」：結束計時並送出。\n按「取消」：不送出，繼續寫。")) {
+        if (!window.confirm(L("你還沒有按「完成」。\n按「確定」：結束計時並送出。\n按「取消」：不送出，繼續寫。",
+            "You have not pressed Finish.\nOK: stop the timer and send.\nCancel: do not send; keep writing."))) {
           return { cancel: true };
         }
         finish();
@@ -362,18 +370,23 @@
   });
 
   $("clear").addEventListener("click", function () {
-    if (!window.confirm("確定要清除這臺裝置上的內容和計時嗎？清除後無法復原。請先確定已經送出成功，或 Ted 已經收到檔案。")) return;
+    if (!window.confirm(L("確定要清除這臺裝置上的內容和計時嗎？清除後無法復原。請先確定已經送出成功，或 Ted 已經收到檔案。",
+      "Clear the writing and timer on this device? This cannot be undone. Please make sure it was sent, or that Ted has the file, first."))) return;
     GC.store.remove(storageKey);
     textEl.value = "";
     noteEl.value = "";
     timer = { segments: [], finishedAt: null, lastTick: null };
     render(); updateLineInfo();
-    GC.announce(statusEl, "已清除這臺裝置上的內容和計時。");
+    GC.announce(statusEl, L("已清除這臺裝置上的內容和計時。", "The writing and timer on this device are cleared."));
   });
 
   // --- Init -------------------------------------------------------------------
   var restoredMsg = restore();
-  $("who").textContent = "代號 " + code + "，" + CLIP_TITLE[clip] + "，" + HALF_NAME[half] + "。" +
+  $("who").textContent = GC.EN
+    ? "Code " + code + ", " + CLIP_TITLE[clip] + ", " + HALF_NAME[half] + ". " +
+      (GC.isOpenCode(code) ? "You are taking part openly (unpaid). " : "") +
+      (needConsent ? "This device has no consent record for you; if you already pressed the agree-and-send button, ignore this (details in \u201cHand in\u201d). " : "") + restoredMsg
+    : "代號 " + code + "，" + CLIP_TITLE[clip] + "，" + HALF_NAME[half] + "。" +
     (GC.isOpenCode(code) ? "你是公開參加（沒有酬勞）。" : "") +
     (needConsent ? "這臺裝置上沒有你的同意紀錄；已經按過「同意並送出」的話不用理會，說明在「交回」那一節。" : "") + restoredMsg;
   render();

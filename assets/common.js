@@ -26,6 +26,19 @@
     start: "2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）",
     end: "2026 年 12 月 3 日（星期四）上午 9 點（臺北時間）"
   };
+  // English (site v6): the same window in words, for pages shown in English (assets/lang.js).
+  var WINDOW_TEXT_EN = {
+    name: "Round 2",
+    start: "12:00 noon on Wednesday 2 December 2026 (Taipei time)",
+    end: "9:00 a.m. on Thursday 3 December 2026 (Taipei time)"
+  };
+  // The interface language chosen with assets/lang.js (loaded in <head>, before this file).
+  var EN = !!(window.GC_LANG && window.GC_LANG.en) && !document.querySelector("[data-gc-ui='zh']");
+  function L(zh, en) { return EN ? en : zh; }
+  // Site version, sent inside every payload except the review pages' (their payload is the pilot_log
+  // file itself and stays exactly as downloaded). The inbox refuses unknown top-level fields, so these
+  // two go into the payload, where neither the inbox nor stage2/pilot/analyze.py reads unknown keys.
+  var SITE_VERSION = "v6";
   var MAX_BYTES = 300000;   // the inbox refuses bodies over 300 KB; stay safely under it
   var TIMEOUT_MS = 15000;
 
@@ -88,8 +101,10 @@
   var CODE_RE = /^(?:[WL]\d{2}(?:-[2-9A-HJKMNP-Z]{5})?|T\d{2}|T?O[LW]-[2-9A-HJKMNP-Z]{5})$/;
   function validCode(c) { return CODE_RE.test(c || ""); }
   // Said when a typed code has the wrong form (setup forms and 送出).
-  var CODE_HELP = "代號的格式不對。受邀參加的代號是 Ted 給的，W 或 L 開頭；公開參加的代號是參加頁給的，" +
-    "OL- 或 OW- 開頭，後面 5 個英文字母或數字。請檢查代號，不要填姓名。";
+  var CODE_HELP = L("代號的格式不對。受邀參加的代號是 Ted 給的，W 或 L 開頭；公開參加的代號是參加頁給的，" +
+    "OL- 或 OW- 開頭，後面 5 個英文字母或數字。請檢查代號，不要填姓名。",
+    "That code is not in the right form. Invited codes come from Ted and start with W or L; open codes come " +
+    "from the join page and start with OL- or OW-, then 5 letters or digits. Please check the code; do not type your name.");
   // Open-route codes are made by join.html: OL- (listener) or OW- (describer) plus 5 characters.
   // A leading T marks a test code made with join.html#test=1 (always excluded from the analysis).
   function isOpenCode(c) { return /^T?O[LW]-[2-9A-HJKMNP-Z]{5}$/.test(c || ""); }
@@ -194,7 +209,7 @@
     var t = Date.parse(iso);
     if (!isFinite(t)) return String(iso || "");
     var s = new Date(t + 8 * 3600 * 1000).toISOString();
-    return s.slice(0, 10) + " " + s.slice(11, 19) + "（臺北時間）";
+    return s.slice(0, 10) + " " + s.slice(11, 19) + L("（臺北時間）", " (Taipei time)");
   }
 
   // Collapse line breaks so free text stays on one line of the result code.
@@ -275,15 +290,20 @@
       box.className = opts.boxClass || "panel";
       box.id = gid;
       var open = isOpenCode(code);
-      box.appendChild(document.createTextNode("這臺裝置上沒有代號 " + code + " 的同意紀錄。" +
+      box.appendChild(document.createTextNode(EN
+        ? "This device has no consent record for code " + code + ". " +
+          (open ? "If the join page told you your consent record reached Ted, you need not agree again on a new device. "
+                : "If you already pressed the agree-and-send button (on any device), there is nothing more to do. ") +
+          "If you have not agreed yet, please go to "
+        : "這臺裝置上沒有代號 " + code + " 的同意紀錄。" +
         (open ? "你在參加頁看到「同意紀錄已經送給 Ted」的話，換了裝置不用再同意。"
               : "已經按過「同意並送出」（在哪臺裝置都可以）的話，不用再做。") +
         "還沒同意過的話，請先到"));
       var a = document.createElement("a");
       a.setAttribute("href", (opts.root || "") + "consent.html#code=" + encodeURIComponent(code));
-      a.textContent = "同意書頁";
+      a.textContent = L("同意書頁", "the consent page");
       box.appendChild(a);
-      box.appendChild(document.createTextNode("同意一次；作答要有同意紀錄才會使用。"));
+      box.appendChild(document.createTextNode(L("同意一次；作答要有同意紀錄才會使用。", " and agree once; answers are used only with a consent record.")));
       opts.before.parentNode.insertBefore(box, opts.before);
     }
 
@@ -317,6 +337,15 @@
   // links' round=1 and the review pages' log): round 2 (第二梯次) is told apart by the inbox's receive
   // time (12:00 on 2 December to 09:00 on 3 December 2026, Taipei) and by consent v5.
   function envelope(kind, code, page, payload, consent) {
+    // Site v6: ui_lang and site_version ride inside the payload (a copy; the page's own object, e.g. the
+    // write page's download, is left as it was). Never for kind "review": that payload is the pilot_log.
+    if (kind !== "review" && payload && typeof payload === "object" && !Array.isArray(payload)) {
+      var copy = {};
+      Object.keys(payload).forEach(function (k) { copy[k] = payload[k]; });
+      copy.ui_lang = EN ? "en" : "zh-TW";
+      copy.site_version = SITE_VERSION;
+      payload = copy;
+    }
     var body = { v: 1, kind: kind, code: code, mode: modeOf(code), round: 1, page: page,
       client_time: new Date().toISOString(), payload: payload };
     if (consent) body.consent = consent;
@@ -368,8 +397,8 @@
   }
 
   var SEND_ERRORS = {
-    not_open_yet: "收件伺服器還沒開始收件：" + WINDOW_TEXT.name + "從 " + WINDOW_TEXT.start + " 開始。作答會留在這臺裝置上，請在那個時間以後再按一次「送出」。",
-    closed: WINDOW_TEXT.name + "已經在 " + WINDOW_TEXT.end + " 結束，收件伺服器不再收件；現在才傳的作答，不會算進結果。謝謝你的參與。",
+    not_open_yet: "收件伺服器還沒開始收件：" + WINDOW_TEXT.name + "從 " + WINDOW_TEXT.start + "開始。作答會留在這臺裝置上，請在那個時間以後再按一次「送出」。",
+    closed: WINDOW_TEXT.name + "已經在 " + WINDOW_TEXT.end + "結束，收件伺服器不再收件；現在才傳的作答，不會算進結果。謝謝你的參與。",
     busy: "收件伺服器今天收到太多資料，暫時不收（每天臺北時間早上 8 點重新開始收件）。請晚一點再按一次，或改用下面的方法傳給 Ted。",
     storage: "收件伺服器暫時存不進去。請過幾分鐘再按一次，或改用下面的方法傳給 Ted。",
     http: "收件伺服器暫時出了問題。請過幾分鐘再按一次，或改用下面的方法傳給 Ted。",
@@ -382,7 +411,28 @@
     bad_request: "收件伺服器說資料格式不對，沒有收下。請改用下面的方法傳給 Ted，也請告訴 Ted 發生了這個問題。",
     origin: "收件伺服器拒絕了這個網頁的連線。請改用下面的方法傳給 Ted，也請告訴 Ted 發生了這個問題。"
   };
+  var SEND_ERRORS_EN = {
+    not_open_yet: "The inbox is not open yet: " + WINDOW_TEXT_EN.name + " starts at " + WINDOW_TEXT_EN.start + ". Your answers stay on this device; please press Send again after that time.",
+    closed: WINDOW_TEXT_EN.name + " ended at " + WINDOW_TEXT_EN.end + " and the inbox no longer accepts answers; answers sent now are not counted. Thank you for taking part.",
+    busy: "The inbox has received too much today and is pausing (it opens again at 8 a.m. Taipei time). Please press Send again later, or use the other way below to send it to Ted.",
+    storage: "The inbox could not store it just now. Please press Send again in a few minutes, or use the other way below.",
+    http: "The inbox has a problem just now. Please press Send again in a few minutes, or use the other way below.",
+    bad_reply: "The inbox's reply was incomplete. Please press Send again in a few minutes (sending twice is fine: Ted uses the last one), or use the other way below.",
+    too_large: "This is too large to send. Please use the other way below to send it to Ted.",
+    timeout: "No reply after 15 seconds; the connection may be unstable. Please press Send again (sending twice is fine: Ted uses the last one), or use the other way below.",
+    network: "Could not reach the inbox; the connection may be down or this network may block it. Please press Send again, or use the other way below.",
+    no_fetch: "This browser cannot send directly. Please use the other way below to send it to Ted.",
+    bad_code: CODE_HELP,
+    bad_request: "The inbox says the data is not in the right form and did not keep it. Please use the other way below, and tell Ted this happened.",
+    origin: "The inbox refused this page's connection. Please use the other way below, and tell Ted this happened."
+  };
   function sendErrorText(r) {
+    if (EN) {
+      var k = r.error;
+      if (k === "closed" && windowState() === "before") k = "not_open_yet";
+      var m = SEND_ERRORS_EN[k] || (SEND_ERRORS_EN.http + " (error code for Ted: " + (r.error || "?") + (r.status ? " " + r.status : "") + ")");
+      return (r.error === "timeout" || r.error === "bad_reply" ? "Not sure it was sent. " : "Not sent. ") + m;
+    }
     var key = r.error;
     // Between the rounds the inbox answers "closed" (it says not_open_yet only before round 1). When this
     // device's clock says this round has not started, say when it starts, not that it has ended.
@@ -401,6 +451,7 @@
     return "gc-receipt-v3:" + kind + ":" + code + (detail ? ":" + detail : "");
   }
   function receiptText(rec) {
+    if (EN) return "Receipt number " + rec.id + ", received by the server at " + taipeiTime(rec.received_at) + ". ";
     return "收件編號 " + rec.id + "，伺服器收到的時間 " + taipeiTime(rec.received_at) + "。";
   }
 
@@ -412,7 +463,9 @@
   // Returns {sendNow: function (), showReceipt: function ()}.
   function sendButton(opts) {
     var btn = opts.button;
-    var idleLabel = btn.textContent;
+    // The button's resting label: its English (data-en, swapped in by assets/lang.js after this runs)
+    // when English is chosen, else its own text.
+    var idleLabel = EN && btn.getAttribute("data-en") ? btn.getAttribute("data-en") : btn.textContent;
     var busy = false;
 
     function showReceipt() {
@@ -420,7 +473,8 @@
       var rec = k ? store.get(k) : null;
       if (opts.receipt) {
         opts.receipt.textContent = rec && rec.id
-          ? "這臺裝置上次送出成功：" + receiptText(rec) + "之後又修改的話，請再送出一次；Ted 用最後一次送出的版本。"
+          ? L("這臺裝置上次送出成功：" + receiptText(rec) + "之後又修改的話，請再送出一次；Ted 用最後一次送出的版本。",
+              "Last successful send from this device: " + receiptText(rec) + "If you change anything after that, please send again; Ted uses the last one.")
           : "";
       }
     }
@@ -437,8 +491,8 @@
       }
       busy = true;
       btn.setAttribute("aria-disabled", "true");
-      btn.textContent = "正在送出……";
-      announce(opts.status, "正在送出，最多等 15 秒。");
+      btn.textContent = L("正在送出……", "Sending…");
+      announce(opts.status, L("正在送出，最多等 15 秒。", "Sending; this takes at most 15 seconds."));
       send(built.body).then(function (r) {
         busy = false;
         btn.removeAttribute("aria-disabled");
@@ -448,11 +502,11 @@
           if (k) store.set(k, { id: r.id, received_at: r.received_at });
           if (opts.help) opts.help.hidden = true;
           if (opts.status) opts.status.classList.remove("err");
-          announce(opts.status, "已送出。" + receiptText(r) + "謝謝你！");
+          announce(opts.status, L("已送出。" + receiptText(r) + "謝謝你！", "Sent. " + receiptText(r) + "Thank you!"));
           showReceipt();
           if (opts.onSent) opts.onSent(r);
         } else {
-          if (!NO_FALLBACK[r.error]) btn.textContent = "再送一次";
+          if (!NO_FALLBACK[r.error]) btn.textContent = L("再送一次", "Send again");
           if (opts.help) opts.help.hidden = !!NO_FALLBACK[r.error];
           // The words say it failed; the colour only repeats it.
           if (opts.status) opts.status.classList.add("err");
@@ -527,6 +581,18 @@
   // The skip link would replace "#code=..." in the address with "#main", so a later reload
   // (or iOS restoring the tab) would lose the participant's code. Move focus without
   // touching the address instead.
+  // In-page links of a section map (a[data-jump], listen.html) move focus the same way, so the address
+  // keeps the participant's code.
+  Array.prototype.forEach.call(document.querySelectorAll ? document.querySelectorAll("a[data-jump]") : [], function (a) {
+    a.addEventListener("click", function (ev) {
+      var t = document.getElementById((a.getAttribute("href") || "").replace(/^#/, ""));
+      if (!t) return;
+      ev.preventDefault();
+      if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+      t.focus();
+      t.scrollIntoView();
+    });
+  });
   var skip = document.querySelector("a.skip");
   var mainEl = document.getElementById("main");
   if (skip && mainEl) {
@@ -542,6 +608,11 @@
     INBOX: GC_INBOX,
     WINDOW: WINDOW,
     WINDOW_TEXT: WINDOW_TEXT,
+    WINDOW_TEXT_EN: WINDOW_TEXT_EN,
+    EN: EN,
+    L: L,
+    link: function (href) { return window.GC_LANG ? window.GC_LANG.link(href) : href; },
+    SITE_VERSION: SITE_VERSION,
     CONSENT_VERSION: CONSENT_VERSION,
     KNOWN_CONSENT_VERSIONS: KNOWN_CONSENT_VERSIONS,
     OPEN_CONSENT_ITEMS: OPEN_CONSENT_ITEMS,

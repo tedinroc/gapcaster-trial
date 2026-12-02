@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-title-en="Take part | GapCaster">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,19 +8,52 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>公開參加｜GapCaster</title>
+<script src="assets/lang.js"></script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<a class="skip" href="#main">跳到主要內容</a>
-<header class="site-header"><nav aria-label="網站"><a href="index.html">GapCaster 口述影像試用</a></nav></header>
+<a class="skip" href="#main" data-en="Skip to main content">跳到主要內容</a>
+<header class="site-header">
+<nav aria-label="網站" data-en-label="Site"><a href="index.html" data-en="GapCaster audio description trial">GapCaster 口述影像試用</a></nav>
+<a class="lang-switch" href="join.html?lang=en" data-lang-switch hreflang="en" lang="en">English</a>
+</header>
 <main id="main">
-<h1>公開參加口述影像試用</h1>
-<noscript><p class="warn">這一頁需要開啟 JavaScript 才能產生代號。</p></noscript>
+<p class="eyebrow" data-en="Open participation · Round 2">公開參加・第二梯次</p>
+<h1 data-en="Take part in the audio description trial">公開參加口述影像試用</h1>
+<noscript><p class="warn">這一頁需要開啟 JavaScript 才能產生代號。<span lang="en">This page needs JavaScript to make your code.</span></p></noscript>
 <p id="window-msg" class="panel">第二梯次的試用時間是 2026 年 12 月 2 日（星期三）中午 12 點到 12 月 3 日（星期四）上午 9 點（臺北時間）。</p>
-<p id="test-msg" class="warn" hidden>測試模式：這一頁產生的代號開頭會多一個 T，不算進試用結果。</p>
+<p id="test-msg" class="warn" hidden data-en="Test mode: codes made on this page start with an extra T and are not counted in the results.">測試模式：這一頁產生的代號開頭會多一個 T，不算進試用結果。</p>
 
-<section aria-labelledby="h-about">
-<h2 id="h-about">公開參加是什麼</h2>
+<ol class="progress" id="progress" role="list" aria-label="進度" data-en-label="Progress" hidden>
+<li id="prog-1" aria-current="step"><span class="n" data-en="Step 1 of 3">步驟 1/3</span><span data-en="Choose a role">選擇參加方式</span></li>
+<li id="prog-2"><span class="n" data-en="Step 2 of 3">步驟 2/3</span><span data-en="Consent">同意</span></li>
+<li id="prog-3"><span class="n" data-en="Step 3 of 3">步驟 3/3</span><span data-en="Your code">你的代號</span></li>
+</ol>
+
+<section id="form-section" aria-label="取得代號" data-en-label="Get your code" hidden>
+<form id="join-form" aria-label="取得代號" data-en-label="Get your code" novalidate>
+
+<div id="step-1">
+<h2 id="h-step-1" tabindex="-1" data-en="Step 1 of 3: how would you like to take part?">步驟 1/3：你要怎麼參加？</h2>
+<p class="muted" data-en="18 or older · anonymous · unpaid · once per person (if you took part in Round 1, please do not take part again).">年滿 18 歲・匿名・沒有酬勞・每個人只參加一次（第一梯次參加過的人，這次請不要再參加）。</p>
+<fieldset id="j-role">
+<legend data-en="Choose one (required)">你要用哪一種方式參加？（必選）</legend>
+<div class="role-grid">
+<label class="opt role" for="j-role-l"><input type="radio" id="j-role-l" name="j-role" value="listener" aria-describedby="j-role-l-meta"> <span><span class="role-title" data-en="Listener">聽眾</span><span class="role-meta" id="j-role-l-meta" data-en="About 30 to 45 minutes. Listen to two short clips and answer a few questions. Phone or computer. We most want to hear from blind and low-vision listeners.">約 30 到 45 分鐘。聽兩段短片的聲音，回答幾個問題。手機或電腦都可以。最想聽全盲、低視能朋友的意見。</span></span></label>
+<label class="opt role" for="j-role-w"><input type="radio" id="j-role-w" name="j-role" value="writer" aria-describedby="j-role-w-meta"> <span><span class="role-title" data-en="Describer">撰稿人</span><span class="role-meta" id="j-role-w-meta" data-en="About 2 hours, maybe 2.5. For people who have written audio description or trained in it. Please use a computer and start on 2 December.">約 2 小時，可能到 2.5 小時。給寫過口述影像，或受過口述影像訓練的人。請用電腦，在 12 月 2 日當天開始。</span></span></label>
+</div>
+</fieldset>
+<div data-l="en" class="note-lang">
+<p><strong>Please note:</strong> the trial is in Mandarin Chinese. Listeners rate narration spoken in Mandarin, and describers write in Chinese. Where Chinese text is shown beside a translation, the Chinese governs.</p>
+</div>
+<p id="j-status-1" class="status" role="status" aria-live="polite"></p>
+<div class="btn-row">
+<button type="button" class="btn big" id="to-step-2" data-en="Next: the consent">下一步：同意書重點</button>
+</div>
+
+<details>
+<summary data-en="More about open participation">公開參加是什麼</summary>
+<div data-l="zh">
 <ul>
 <li>年滿 18 歲的人，都可以用這一頁自己參加，不用報名，也不用等 Ted 回信。</li>
 <li><strong>公開參加沒有酬勞。</strong>只有經過合作單位轉介、由 Ted 給代號的受邀參加者有酬勞；用這一頁拿到的代號都沒有酬勞。</li>
@@ -30,27 +63,58 @@
 <li>作答只有在你按「送出」的時候，才會傳到 Ted 在 Cloudflare 的儲存空間，並在 2027 年 3 月 1 日前自動刪除。</li>
 <li>想刪除你的作答，把代號告訴 Ted：tedinroc@gmail.com。除了代號（和 A-1 選「願意」的撰稿人打上的本名），沒有其他資料可以認出你，所以<strong>請記下代號</strong>；忘了代號，Ted 就找不到你的作答。</li>
 </ul>
-</section>
+</div>
+<div data-l="en">
+<ul>
+<li>Anyone aged 18 or over can take part on their own with this page: no sign-up, no need to wait for Ted to reply.</li>
+<li><strong>Open participation is unpaid.</strong> Only invited participants, referred by a partner organisation and given a code by Ted, are paid; codes from this page are never paid.</li>
+<li>If you were referred by a partner organisation and want to be paid, please write to Ted for a code first instead of starting here; if you already have a code from Ted (starting with W or L), please use Ted's link.</li>
+<li>Please take part only once. If you took part in Round 1 (25 to 29 November), please do not take part again.</li>
+<li><strong>Anonymous</strong>: this page asks for no contact details and no name (only a describer who chooses "willing" under option A-1 types their legal name, used only for the licence statement and never made public). The page gives you a code (OL- for listeners, OW- for describers, then 5 characters), and every answer is marked only with that code.</li>
+<li>Your answers go to Ted's storage on Cloudflare only when you press "Send", and are deleted automatically before 1 March 2027.</li>
+<li>To have your answers deleted, tell Ted your code: tedinroc@gmail.com. Nothing but your code (and the legal name of an A-1 "willing" describer) can identify you, so <strong>please note your code</strong>; without it, Ted cannot find your answers.</li>
+</ul>
+</div>
+</details>
 
-<section aria-labelledby="h-roles">
-<h2 id="h-roles">兩種參加方式</h2>
+<details>
+<summary data-en="More about the two roles">兩種參加方式的詳細說明</summary>
+<div data-l="zh">
 <h3 id="h-role-l">聽眾：約 30 到 45 分鐘</h3>
 <p>用聆聽頁聽兩段短片的聲音：每段先聽沒有口述影像的版本，再聽有 GapCaster 口述影像草稿的版本，回答幾個 1 到 5 分的問題和一題關於畫面的問題。請在 12 月 3 日上午 9 點以前做完並按「送出作答」。這次最想聽全盲、低視能朋友的意見；看得見的人也可以參加，作答會另外統計，不和全盲、低視能的結果合在一起。</p>
 <h3 id="h-role-w">撰稿人：約 2 小時，可能到 2.5 小時</h3>
 <p>給寫過口述影像，或受過口述影像訓練的人。每段片一半從零撰寫、一半修改 GapCaster 的草稿，先做哪一種由網頁隨機分配。可以分幾次做，在 12 月 3 日上午 9 點以前做完就好；時間很短，請在 12 月 2 日當天開始。沒有這些經驗也可以試，作答會和撰稿人的結果分開統計。請用電腦的瀏覽器，建議戴耳機；手機不好操作撰寫頁和審閱頁。</p>
-</section>
+</div>
+<div data-l="en">
+<h3 id="h-role-l-en">Listener: about 30 to 45 minutes</h3>
+<p>On the listening page you hear the sound of two short clips: for each, first the version without audio description, then the version with GapCaster's draft audio description (in Mandarin Chinese). You answer a few 1-to-5 questions and one question about what was on screen. Please finish and press "Send answers" before 9:00 a.m. on 3 December. We most want to hear from blind and low-vision listeners; sighted people may also take part, and their answers are counted separately, never together with blind and low-vision results.</p>
+<h3 id="h-role-w-en">Describer: about 2 hours, maybe 2.5</h3>
+<p>For people who have written audio description or trained in it. For each clip you write one half from scratch and revise GapCaster's draft for the other half; the page assigns at random which comes first. You can do it in several sittings as long as you finish before 9:00 a.m. on 3 December; time is short, so please start on 2 December. You may try without that experience; your answers are counted apart from the describers' results. Please use a computer browser, ideally with headphones; the writing and review pages are hard to use on a phone.</p>
+</div>
+</details>
+</div>
 
-<section id="form-section" aria-labelledby="h-form" hidden>
-<h2 id="h-form">取得代號</h2>
-<form id="join-form" aria-labelledby="h-form" novalidate>
-<fieldset id="j-role">
-<legend>你要用哪一種方式參加？（必選）</legend>
-<label class="opt" for="j-role-l"><input type="radio" id="j-role-l" name="j-role" value="listener"> 聽眾</label>
-<label class="opt" for="j-role-w"><input type="radio" id="j-role-w" name="j-role" value="writer"> 撰稿人</label>
-</fieldset>
+<div id="step-2" hidden>
+<h2 id="h-step-2" tabindex="-1" data-en="Step 2 of 3: the consent">步驟 2/3：同意書重點和確認</h2>
+<p id="role-chosen" class="muted"></p>
 
-<h3 id="h-summary">同意書重點</h3>
+<h3 id="h-summary" data-en="Key points of the consent">同意書重點</h3>
+<div data-l="en" class="card">
+<p class="eyebrow">Translation; the Chinese text governs</p>
 <ul>
+<li>This is a product usability trial of GapCaster, not academic research, and it has not been through a research ethics review. The audio description drafts are written by AI and read aloud with a synthetic voice.</li>
+<li>Taking part is entirely voluntary. You can stop at any time and skip any question. Open participation is unpaid.</li>
+<li>This page does not ask for your name or contact details (only a describer who chooses "willing" under option A-1 types their legal name, used only for the licence statement and never made public). Please do not write your name or contact details in your answers, comments or the text you write.</li>
+<li>Listeners first say what their sight is: blind, low vision, sighted, or prefer not to say. Only blind and low-vision answers count in the listener results; sighted answers are counted separately; "prefer not to say" is counted only as a number of people; an open participant who does not answer this question is treated as "prefer not to say". No code's sight status is published on its own, only how many people gave each answer; but because sighted answers are reported separately, the grouping shows which codes answered "sighted".</li>
+<li>When you press "Agree and send" below, the page gives you a code and sends your consent record (the consent version, which items you ticked, the time) to Ted's storage on Cloudflare. You agree once; you do not need to agree again on another device. After that, your answers go to the same place only when you press "Send" on each page. The server may be outside Taiwan. This inbox does not record your IP address or browser data; Cloudflare itself handles connections under its own privacy policy. Stored answers are deleted automatically before 1 March 2027.</li>
+<li>Only numbers and statistics under anonymous codes are published. Ted will use the AI tool Anthropic Claude, whose servers are outside Taiwan, to help analyse the answers marked with codes and the describers' text.</li>
+<li>A describer's text goes into the competition entry only if you choose to agree (consent section 7); it is never made into audio for listeners and never put on the trial site.</li>
+<li>To have your answers deleted, tell Ted your code: tedinroc@gmail.com. If you ask after 9:00 a.m. on 3 December 2026 (Taipei time), the statistics already given to the competition cannot be taken back; your answers can only be removed from the places that can still be changed.</li>
+</ul>
+<p>The full consent form is in Chinese. The Chinese key points it summarises follow.</p>
+</div>
+<p data-l="en" class="muted"><strong>Chinese original (this text governs):</strong></p>
+<ul lang="zh-Hant-TW">
 <li>這是 GapCaster 的產品可用性試用，不是學術研究，沒有經過研究倫理審查。口述影像草稿是 AI 寫的，用合成語音唸出來。</li>
 <li>參加完全自願，隨時可以停止，任何題目都可以不答。公開參加沒有酬勞。</li>
 <li>這一頁不問姓名或聯絡方式（只有選項 A-1 選「願意」的撰稿人要另外打本名，只用在授權聲明，不公開）。請不要在作答、備註或撰寫的文字裡寫姓名或聯絡方式。</li>
@@ -60,83 +124,105 @@
 <li>撰稿人的文字只有在你選擇同意時（同意書第 7 節），才會放進參賽作品；不會做成音檔給聽眾聽，也不會放上試用網站。</li>
 <li>想刪除作答，把代號告訴 Ted：tedinroc@gmail.com。2026 年 12 月 3 日上午 9 點（臺北時間）以後才要求刪除的話，已經交給比賽的統計數字收不回來，只能從還能修改的地方移除。</li>
 </ul>
-<p>完整內容請看<a href="consent.html">試用同意書 v5</a>。同意書會在這個分頁打開，看完請按瀏覽器的「上一頁」回到這裡。</p>
+<p data-l="zh">完整內容請看<a href="consent.html">試用同意書 v5</a>。同意書會在這個分頁打開，看完請按瀏覽器的「上一頁」回到這裡。</p>
+<p data-l="en">Full text: <a href="consent.html" lang="zh-Hant-TW" hreflang="zh-Hant-TW">試用同意書 v5</a> (the trial consent form, v5, in Chinese). It opens in this tab; when you are done, use the browser's Back button to come back here.</p>
 
+<p data-l="en" class="hint">Please tick "I have read the trial consent form v5" only if you have read the full Chinese form (it governs). If you cannot read it, please write to Ted before taking part: tedinroc@gmail.com.</p>
 <fieldset id="j-agree">
-<legend>請確認下面每一項（都要勾）</legend>
-<label class="opt" for="j-a1"><input type="checkbox" id="j-a1" data-item="0"> 我年滿 18 歲。</label>
-<label class="opt" for="j-a2"><input type="checkbox" id="j-a2" data-item="1"> 我讀過試用同意書 v5。</label>
-<label class="opt" for="j-a3"><input type="checkbox" id="j-a3" data-item="2"> 我同意參加這次試用。</label>
-<label class="opt" for="j-a4"><input type="checkbox" id="j-a4" data-item="3"> 我了解公開參加沒有酬勞。</label>
-<label class="opt" for="j-a5"><input type="checkbox" id="j-a5" data-item="4"> 我不會在作答裡寫姓名或聯絡方式。</label>
+<legend data-en="Please confirm each item (all required)">請確認下面每一項（都要勾）</legend>
+<label class="opt" for="j-a1"><input type="checkbox" id="j-a1" data-item="0"> <span data-en="I am 18 or older.">我年滿 18 歲。</span></label>
+<label class="opt" for="j-a2"><input type="checkbox" id="j-a2" data-item="1"> <span data-en="I have read the trial consent form v5.">我讀過試用同意書 v5。</span></label>
+<label class="opt" for="j-a3"><input type="checkbox" id="j-a3" data-item="2"> <span data-en="I agree to take part in this trial.">我同意參加這次試用。</span></label>
+<label class="opt" for="j-a4"><input type="checkbox" id="j-a4" data-item="3"> <span data-en="I understand that open participation is unpaid.">我了解公開參加沒有酬勞。</span></label>
+<label class="opt" for="j-a5"><input type="checkbox" id="j-a5" data-item="4"> <span data-en="I will not write my name or contact details in my answers.">我不會在作答裡寫姓名或聯絡方式。</span></label>
 </fieldset>
+<p data-l="en" class="hint">Your consent record keeps these items in their Chinese wording, the same for everyone.</p>
 
 <div id="j-writer" hidden>
-<h3 id="h-text">撰稿人：你的文字要不要放進參賽作品（同意書第 7 節）</h3>
-<p>放進參賽作品以後，比賽主辦單位依規則可以永久、在全世界使用你的文字，詳細說明在同意書第 7 節。選「不要」的話，你的文字只用來計算數字，不公開。</p>
+<h3 id="h-text" data-en="Describers: may your text go into the competition entry? (consent section 7)">撰稿人：你的文字要不要放進參賽作品（同意書第 7 節）</h3>
+<p data-l="zh">放進參賽作品以後，比賽主辦單位依規則可以永久、在全世界使用你的文字，詳細說明在同意書第 7 節。選「不要」的話，你的文字只用來計算數字，不公開。</p>
+<p data-l="en">Once in the competition entry, the organiser may use your text permanently and worldwide under its rules; section 7 of the consent form (in Chinese) explains this in full. If you choose "no", your text is used only to compute numbers and is never published.</p>
 <fieldset id="j-text">
-<legend>選項 A：你的文字可以放進參賽作品嗎？（必選）</legend>
-<label class="opt" for="j-text-yes"><input type="radio" id="j-text-yes" name="j-text" value="Y"> 可以放進作品</label>
-<label class="opt" for="j-text-no"><input type="radio" id="j-text-no" name="j-text" value="N"> 不要放進作品</label>
+<legend data-en="Option A: may your text go into the competition entry? (required)">選項 A：你的文字可以放進參賽作品嗎？（必選）</legend>
+<label class="opt" for="j-text-yes"><input type="radio" id="j-text-yes" name="j-text" value="Y"> <span data-en="Yes, it may go into the entry">可以放進作品</span></label>
+<label class="opt" for="j-text-no"><input type="radio" id="j-text-no" name="j-text" value="N"> <span data-en="No, keep it out of the entry">不要放進作品</span></label>
 </fieldset>
 <div id="j-sign-wrap" hidden>
 <fieldset id="j-sign">
-<legend>選項 A-1：如果主辦單位依規則要求簽署的授權文件，你願意提供本名並簽署嗎？（必選）</legend>
-<label class="opt" for="j-sign-yes"><input type="radio" id="j-sign-yes" name="j-sign" value="Y"> 願意</label>
-<label class="opt" for="j-sign-no"><input type="radio" id="j-sign-no" name="j-sign" value="N"> 不願意：我的文字只用來計算數字，不放進作品</label>
+<legend data-en="Option A-1: if the organiser's rules require a signed licence, are you willing to give your legal name and sign it? (required)">選項 A-1：如果主辦單位依規則要求簽署的授權文件，你願意提供本名並簽署嗎？（必選）</legend>
+<label class="opt" for="j-sign-yes"><input type="radio" id="j-sign-yes" name="j-sign" value="Y"> <span data-en="Willing">願意</span></label>
+<label class="opt" for="j-sign-no"><input type="radio" id="j-sign-no" name="j-sign" value="N"> <span data-en="Not willing: my text is used only to compute numbers, not put into the entry">不願意：我的文字只用來計算數字，不放進作品</span></label>
 </fieldset>
 <div id="j-licence-wrap" hidden>
-<p class="panel">你選了「可以」和「願意」。請看<a href="consent.html#tpl-licence">同意書第 7 節最後的「授權聲明」</a>，在下面打上你的本名並勾選同意，就完成授權，不用另外 email。本名只和這一次的同意紀錄一起存在 Ted 在 Cloudflare 的收件伺服器（伺服器可能在臺灣以外，2027 年 3 月 1 日前自動刪除）；Ted 匯出的副本只存在私人資料夾。本名不公開、不交給 AI 分析工具；只有主辦單位依規則要求時，Ted 才會交給主辦單位，交之前先通知你（同意書第 7、11 節）。</p>
-<label class="block" for="j-name">你的本名（必填；只用在授權聲明）</label>
+<div class="panel">
+<p data-l="zh">你選了「可以」和「願意」。請看<a href="consent.html#tpl-licence">同意書第 7 節最後的「授權聲明」</a>，在下面打上你的本名並勾選同意，就完成授權，不用另外 email。本名只和這一次的同意紀錄一起存在 Ted 在 Cloudflare 的收件伺服器（伺服器可能在臺灣以外，2027 年 3 月 1 日前自動刪除）；Ted 匯出的副本只存在私人資料夾。本名不公開、不交給 AI 分析工具；只有主辦單位依規則要求時，Ted 才會交給主辦單位，交之前先通知你（同意書第 7、11 節）。</p>
+<p data-l="en">You chose "yes" and "willing". Please read <a href="consent.html#tpl-licence">the licence statement at the end of section 7 of the consent form</a> (in Chinese), then type your legal name below and tick to agree; that completes the licence, with no e-mail needed. Your legal name is stored only with this one consent record on Ted's inbox server on Cloudflare (the server may be outside Taiwan; deleted automatically before 1 March 2027); Ted's exported copy is kept only in a private folder. Your name is never published and never given to AI analysis tools; Ted gives it to the organiser only if its rules require it, and tells you first (consent sections 7 and 11).</p>
+</div>
+<label class="block" for="j-name" data-en="Your legal name (required; used only for the licence statement)">你的本名（必填；只用在授權聲明）</label>
 <input type="text" id="j-name" autocomplete="off" maxlength="60" spellcheck="false">
 <fieldset id="j-lic">
-<legend>授權聲明（必勾）</legend>
-<label class="opt" for="j-lic-ok"><input type="checkbox" id="j-lic-ok"> 我同意同意書第 7 節的「授權聲明」，並以上面的本名簽署。</label>
+<legend data-en="Licence statement (required)">授權聲明（必勾）</legend>
+<label class="opt" for="j-lic-ok"><input type="checkbox" id="j-lic-ok"> <span data-en="I agree to the licence statement in section 7 of the consent form and sign it with the legal name above.">我同意同意書第 7 節的「授權聲明」，並以上面的本名簽署。</span></label>
 </fieldset>
 <fieldset id="j-ccby">
-<legend>選項 B：要不要用 CC BY 4.0 公開你的文字？（可不選）</legend>
-<label class="opt" for="j-ccby-yes"><input type="radio" id="j-ccby-yes" name="j-ccby" value="Y"> 要</label>
-<label class="opt" for="j-ccby-no"><input type="radio" id="j-ccby-no" name="j-ccby" value="N"> 不要</label>
+<legend data-en="Option B: publish your text under CC BY 4.0? (optional)">選項 B：要不要用 CC BY 4.0 公開你的文字？（可不選）</legend>
+<label class="opt" for="j-ccby-yes"><input type="radio" id="j-ccby-yes" name="j-ccby" value="Y"> <span data-en="Yes">要</span></label>
+<label class="opt" for="j-ccby-no"><input type="radio" id="j-ccby-no" name="j-ccby" value="N"> <span data-en="No">不要</span></label>
 </fieldset>
 </div>
 </div>
 </div>
 
+<p class="hint" data-l="zh">按這個按鈕，網頁會在這臺裝置上產生你的代號，並把同意紀錄（同意書版本、勾了哪些、時間、撰稿人的選項；選「願意」的撰稿人還有本名）送到 Ted 在 Cloudflare 的收件伺服器。同意紀錄（不含本名）也存在這臺裝置的瀏覽器和下一步的連結裡，之後按「送出」時會和作答一起送出。</p>
+<p class="hint" data-l="en">This button makes your code on this device and sends the consent record (consent version, the items ticked, the time, a describer's options; and the legal name of a "willing" describer) to Ted's inbox on Cloudflare. The record (never the name) is also kept in this browser and in the next link, and goes with your answers whenever you press "Send".</p>
 <div class="btn-row">
-<button type="submit" class="btn" id="send">同意並送出，取得代號</button>
+<button type="submit" class="btn big" id="send" data-en="Agree and send, get my code">同意並送出，取得代號</button>
+<button type="button" class="btn secondary" id="back-step-1" data-en="Back">上一步</button>
 </div>
-<p class="hint">按這個按鈕，網頁會在這臺裝置上產生你的代號，並把同意紀錄（同意書版本、勾了哪些、時間、撰稿人的選項；選「願意」的撰稿人還有本名）送到 Ted 在 Cloudflare 的收件伺服器。同意紀錄（不含本名）也存在這臺裝置的瀏覽器和下一步的連結裡，之後按「送出」時會和作答一起送出。</p>
 <p id="j-status" class="status" role="status" aria-live="polite"></p>
+</div>
 </form>
 </section>
 
 <section id="result" aria-labelledby="h-code" hidden>
-<h2 id="h-code" tabindex="-1">你的代號</h2>
+<h2 id="h-code" tabindex="-1" data-en="Step 3 of 3: your code">步驟 3/3：你的代號</h2>
+<div class="code-card">
 <p class="bigcode" id="code-show"></p>
 <p id="code-spell"></p>
-<p class="warn"><strong>請記下這個代號：要刪除資料時告訴 Ted。</strong>這一頁不問聯絡方式，忘了代號，Ted 就找不到你的作答。</p>
 <div class="btn-row">
-<button type="button" class="btn secondary" id="copy-code">複製代號</button>
+<button type="button" class="btn secondary" id="copy-code" data-en="Copy code">複製代號</button>
 </div>
 <p id="code-status" class="status" role="status" aria-live="polite"></p>
+<p data-l="zh"><strong>請記下這個代號：要刪除資料時告訴 Ted。</strong>這一頁不問聯絡方式，忘了代號，Ted 就找不到你的作答。</p>
+<p data-l="en"><strong>Please note this code: tell it to Ted if you want your data deleted.</strong> This page asks for no contact details, so without the code Ted cannot find your answers.</p>
+</div>
 <p id="send-status" class="status" role="status" aria-live="polite"></p>
 <div class="btn-row">
-<button type="button" class="btn secondary" id="consent-retry" hidden>再送一次同意紀錄</button>
+<button type="button" class="btn secondary" id="consent-retry" data-en="Send the consent record again" hidden>再送一次同意紀錄</button>
 </div>
-<h3 id="h-next">下一步</h3>
+<h3 id="h-next" data-en="Next">下一步</h3>
 <p id="next-text"></p>
-<p><a id="next-link" class="btn btn-link" href="index.html">下一步</a></p>
+<p><a id="next-link" class="btn btn-link big" href="index.html">下一步</a></p>
+<details>
+<summary data-en="Continue on another device">換到另一臺裝置</summary>
 <p id="move-text"></p>
 <div class="btn-row">
-<button type="button" class="btn secondary" id="copy-link">複製下一步的連結</button>
+<button type="button" class="btn secondary" id="copy-link" data-en="Copy the link to the next step">複製下一步的連結</button>
 </div>
-<h3 id="h-other">換另一個人參加</h3>
-<p>同一臺裝置要給另一個人參加時，按下面的按鈕，再重新選擇和勾選。每個人只拿一個代號；你自己的代號會從這一頁消失，請先記下來。</p>
-<button type="button" class="btn secondary" id="new-person">換另一個人：重新取得代號</button>
+</details>
+<details>
+<summary id="h-other" data-en="Someone else wants to take part">換另一個人參加</summary>
+<p data-l="zh">同一臺裝置要給另一個人參加時，按下面的按鈕，再重新選擇和勾選。每個人只拿一個代號；你自己的代號會從這一頁消失，請先記下來。</p>
+<p data-l="en">To let another person take part on this device, press the button below and they choose and tick again. Each person gets one code only; your own code disappears from this page, so note it first.</p>
+<button type="button" class="btn secondary" id="new-person" data-en="Someone else: get a new code">換另一個人：重新取得代號</button>
+</details>
 </section>
 </main>
 <footer class="site-footer">
-<p>GapCaster 試用網站 v3。只有按「同意並送出」，這個網頁才會把同意紀錄傳給 Ted。</p>
+<p data-l="zh">有問題請寫信給 Ted Chen：<a href="mailto:tedinroc@gmail.com">tedinroc@gmail.com</a></p>
+<p data-l="en">Questions? Write to Ted Chen: <a href="mailto:tedinroc@gmail.com">tedinroc@gmail.com</a></p>
+<p data-l="zh">GapCaster 試用網站 v6。只有按「同意並送出」，這個網頁才會把同意紀錄傳給 Ted。</p>
+<p data-l="en">GapCaster trial site v6. This page sends the consent record to Ted only when you press "Agree and send".</p>
 </footer>
 <script src="assets/common.js"></script>
 <script src="assets/join.js"></script>

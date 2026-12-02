@@ -142,8 +142,9 @@
     var r = build();
     out.value = r.text;
     unansweredEl.textContent = r.missing > 0
-      ? "目前有 " + r.missing + " 題沒有回答。每一題都可以不答，沒答完也可以送出。"
-      : "所有題目都回答了。";
+      ? GC.L("目前有 " + r.missing + " 題沒有回答。每一題都可以不答，沒答完也可以送出。",
+             r.missing + " question(s) not answered yet. Every question may be left blank; you can send anyway.")
+      : GC.L("所有題目都回答了。", "Every question is answered.");
     return r;
   }
 
@@ -166,9 +167,11 @@
     receipt: document.getElementById("send-receipt"),
     help: document.getElementById("send-help"),
     key: function () { return code ? GC.receiptKey("writer-final", code) : ""; },
+    onFail: function () { var d = document.getElementById("fallback"); if (d) d.open = true; },
     build: function () {
       if (!code) {
-        return { error: "還沒有代號，沒辦法送出。請先在頁面上方輸入代號；已經填的回答會保留。",
+        return { error: GC.L("還沒有代號，沒辦法送出。請先在頁面上方輸入代號；已經填的回答會保留。",
+          "There is no code yet, so nothing can be sent. Please enter your code at the top of the page; your answers are kept."),
           focus: document.getElementById("in-code") };
       }
       var g = gate.check(code, params.consent);
@@ -178,9 +181,12 @@
       // Open route: a describer who does not answer the experience question is left out of the
       // describer analysis (eval-protocol.md, Amendment 2).
       if (isOpen && !r.answers.trained) {
-        if (!window.confirm("撰稿經驗那一題還沒回答。公開參加的撰稿人沒有回答這一題，作答不算進撰稿人的結果。\n" +
-            "按「確定」：不回答，照樣送出。\n按「取消」：先不送出，回去回答這一題。")) {
-          return { error: "還沒送出。請回答撰稿經驗那一題，再按「送出回答」。",
+        if (!window.confirm(GC.L("撰稿經驗那一題還沒回答。公開參加的撰稿人沒有回答這一題，作答不算進撰稿人的結果。\n" +
+            "按「確定」：不回答，照樣送出。\n按「取消」：先不送出，回去回答這一題。",
+            "The describing-experience question is not answered. For open describers, answers without it are not counted in the describer results.\n" +
+            "OK: send without answering it.\nCancel: do not send yet; go back and answer it."))) {
+          return { error: GC.L("還沒送出。請回答撰稿經驗那一題，再按「送出回答」。",
+            "Not sent yet. Please answer the describing-experience question, then press \u201cSend answers\u201d."),
             focus: document.getElementById("q-w-trained-1") };
         }
       }
@@ -202,33 +208,34 @@
     var r = update();
     GC.copyText(r.text, out).then(function (ok) {
       if (ok) {
-        GC.announce(statusEl, "已複製回覆文字。現在可以打開 email，貼上並寄給 Ted。");
+        GC.announce(statusEl, GC.L("已複製回覆文字。現在可以打開 email，貼上並寄給 Ted。", "Reply text copied. Now open your e-mail, paste it and send it to Ted."));
       } else {
-        GC.announce(statusEl, "沒有複製成功。請到下面的「回覆文字」文字框，自己全選後複製。");
+        GC.announce(statusEl, GC.L("沒有複製成功。請到下面的「回覆文字」文字框，自己全選後複製。", "Could not copy. Please select all in the reply text box below and copy it yourself."));
         out.focus();
       }
     });
   });
 
   document.getElementById("clear").addEventListener("click", function () {
-    if (!window.confirm("確定要清除這臺裝置上的回答嗎？清除後無法復原。已經送出的回答不受影響。")) return;
+    if (!window.confirm(GC.L("確定要清除這臺裝置上的回答嗎？清除後無法復原。已經送出的回答不受影響。",
+      "Clear the answers on this device? This cannot be undone. Answers already sent are not affected."))) return;
     GC.store.remove(storageKey);
     each("[data-line] input[type=radio]", function (r) { r.checked = false; }, main);
     each("textarea[data-line]", function (t) { t.value = ""; }, main);
     update();
-    GC.announce(statusEl, "已清除這臺裝置上的回答。");
+    GC.announce(statusEl, GC.L("已清除這臺裝置上的回答。", "The answers on this device are cleared."));
   });
 
   // --- Init -------------------------------------------------------------------
   var restored = restore();
   if (code) {
-    var parts = ["你的代號：" + code + "。"];
-    if (isOpen) parts.push("你是公開參加（沒有酬勞）。");
-    if (needConsent) parts.push("這臺裝置上沒有你的同意紀錄；已經按過「同意並送出」的話不用理會，說明在送出按鈕上方。");
-    if (restored) parts.push("已恢復這臺裝置上之前的回答。");
+    var parts = [GC.L("你的代號：" + code + "。", "Your code: " + code + ". ")];
+    if (isOpen) parts.push(GC.L("你是公開參加（沒有酬勞）。", "You are taking part openly (unpaid). "));
+    if (needConsent) parts.push(GC.L("這臺裝置上沒有你的同意紀錄；已經按過「同意並送出」的話不用理會，說明在送出按鈕上方。", "This device has no consent record for you; if you already pressed the agree-and-send button, ignore this (details above the Send button). "));
+    if (restored) parts.push(GC.L("已恢復這臺裝置上之前的回答。", "Your earlier answers on this device are restored."));
     who.textContent = parts.join("");
   } else if (badLinkCode) {
-    who.textContent = "連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。";
+    who.textContent = GC.L("連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。", "The code in the link cannot be used. " + GC.CODE_HELP + " Please enter your code below.");
   }
   update();
 })();

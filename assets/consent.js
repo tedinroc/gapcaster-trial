@@ -159,7 +159,7 @@
         return { error: "還沒到" + GC.WINDOW_TEXT.name + "的試用時間：" + GC.WINDOW_TEXT.start + " 起才能按「同意並送出」。到時候再回來這一頁，代號會留在連結裡。", focus: $("send") };
       }
       if (!isTest && now === "after") {
-        return { error: GC.WINDOW_TEXT.name + "已經在 " + GC.WINDOW_TEXT.end + " 結束，不再收同意紀錄。", focus: $("send") };
+        return { error: GC.WINDOW_TEXT.name + "已經在 " + GC.WINDOW_TEXT.end + "結束，不再收同意紀錄。", focus: $("send") };
       }
       var ch = choices();
       var items = GC.consentItems(c);

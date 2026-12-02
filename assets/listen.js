@@ -146,8 +146,9 @@
     var r = build();
     out.value = r.text;
     unansweredEl.textContent = r.missing > 0
-      ? "目前有 " + r.missing + " 題沒有回答。每一題都可以不答，沒答完也可以送出。"
-      : "所有題目都回答了。";
+      ? GC.L("目前有 " + r.missing + " 題沒有回答。每一題都可以不答，沒答完也可以送出。",
+             r.missing + " question(s) not answered yet. Every question may be left blank; you can send anyway.")
+      : GC.L("所有題目都回答了。", "Every question is answered.");
     return r;
   }
 
@@ -173,10 +174,12 @@
     receipt: document.getElementById("send-receipt"),
     help: document.getElementById("send-help"),
     key: function () { return code ? GC.receiptKey("listen", code) : ""; },
+    onFail: function () { var d = document.getElementById("fallback"); if (d) d.open = true; },
     build: function () {
       if (!code) {
         var input = document.getElementById("in-code");
-        return { error: "還沒有代號，沒辦法送出。請先在頁面上方輸入代號；已經填的作答會保留。", focus: input };
+        return { error: GC.L("還沒有代號，沒辦法送出。請先在頁面上方輸入代號；已經填的作答會保留。",
+          "There is no code yet, so nothing can be sent. Please enter your code at the top of the page; your answers are kept."), focus: input };
       }
       var g = gate.check(code, params.consent);
       if (g) return g;
@@ -184,9 +187,12 @@
       var r = update();
       // Open route: an unanswered vision question counts as 不想說 (eval-protocol.md, Amendment 2).
       if (isOpen && !r.answers.vision) {
-        if (!window.confirm("視力狀況那一題還沒回答。沒有回答會當作「不想說」，作答不算進聽眾的結果。\n" +
-            "按「確定」：不回答，照樣送出。\n按「取消」：先不送出，回去回答這一題。")) {
-          return { error: "還沒送出。請回答最前面的視力狀況那一題，再按「送出作答」。",
+        if (!window.confirm(GC.L("視力狀況那一題還沒回答。沒有回答會當作「不想說」，作答不算進聽眾的結果。\n" +
+            "按「確定」：不回答，照樣送出。\n按「取消」：先不送出，回去回答這一題。",
+            "The sight question is not answered. Without an answer it counts as \u201cprefer not to say\u201d, and your answers are not counted in the listener results.\n" +
+            "OK: send without answering it.\nCancel: do not send yet; go back and answer it."))) {
+          return { error: GC.L("還沒送出。請回答最前面的視力狀況那一題，再按「送出作答」。",
+            "Not sent yet. Please answer the sight question at the top, then press \u201cSend answers\u201d."),
             focus: document.getElementById("q-vision-1") };
         }
       }
@@ -206,12 +212,14 @@
   // --- Copy / share / clear ---------------------------------------------------
   document.getElementById("copy").addEventListener("click", function () {
     var r = update();
-    var extra = r.missing > 0 ? "有 " + r.missing + " 題沒有回答，沒關係。" : "";
+    var extra = r.missing > 0 ? GC.L("有 " + r.missing + " 題沒有回答，沒關係。", r.missing + " question(s) unanswered; that is fine. ") : "";
     GC.copyText(r.text, out).then(function (ok) {
       if (ok) {
-        GC.announce(statusEl, "已複製結果碼。" + extra + "現在可以打開 email，貼上並寄給 Ted（受邀參加的人也可以用 LINE）。");
+        GC.announce(statusEl, GC.L("已複製結果碼。" + extra + "現在可以打開 email，貼上並寄給 Ted（受邀參加的人也可以用 LINE）。",
+          "Result code copied. " + extra + "Now open your e-mail, paste it and send it to Ted (invited participants may also use LINE)."));
       } else {
-        GC.announce(statusEl, "沒有複製成功。請到下面的「結果碼」文字框，自己全選後複製。");
+        GC.announce(statusEl, GC.L("沒有複製成功。請到下面的「結果碼」文字框，自己全選後複製。",
+          "Could not copy. Please select all in the result code box below and copy it yourself."));
         out.focus();
       }
     });
@@ -223,33 +231,34 @@
     shareBtn.addEventListener("click", function () {
       var r = update();
       navigator.share({ title: "GapCaster 聆聽結果", text: r.text }).then(function () {
-        GC.announce(statusEl, "已送到你選的 app。請在那裡確認後再傳給 Ted。");
+        GC.announce(statusEl, GC.L("已送到你選的 app。請在那裡確認後再傳給 Ted。", "Handed to the app you chose. Please check it there before sending it to Ted."));
       }, function (err) {
         if (err && err.name === "AbortError") return;
-        GC.announce(statusEl, "無法分享，請改用「複製結果碼」。");
+        GC.announce(statusEl, GC.L("無法分享，請改用「複製結果碼」。", "Could not share; please use \u201cCopy result code\u201d instead."));
       });
     });
   }
 
   document.getElementById("clear").addEventListener("click", function () {
-    if (!window.confirm("確定要清除這臺裝置上的作答嗎？清除後無法復原。已經送出的作答不受影響。")) return;
+    if (!window.confirm(GC.L("確定要清除這臺裝置上的作答嗎？清除後無法復原。已經送出的作答不受影響。",
+      "Clear the answers on this device? This cannot be undone. Answers already sent are not affected."))) return;
     GC.store.remove(storageKey);
     each("[data-line] input[type=radio]", function (r) { r.checked = false; }, main);
     each("input[type=text][data-line], textarea[data-line]", function (t) { t.value = ""; }, main);
     update();
-    GC.announce(statusEl, "已清除這臺裝置上的作答。");
+    GC.announce(statusEl, GC.L("已清除這臺裝置上的作答。", "The answers on this device are cleared."));
   });
 
   // --- Init -------------------------------------------------------------------
   var restored = restore();
   if (code) {
-    var parts = ["你的代號：" + code + "。"];
-    if (isOpen) parts.push("你是公開參加（沒有酬勞）。請記下這個代號：要刪除資料時告訴 Ted。");
-    if (needConsent) parts.push("這臺裝置上沒有你的同意紀錄；已經按過「同意並送出」的話不用理會，說明在送出按鈕上方。");
-    if (restored) parts.push("已恢復這臺裝置上之前的作答。");
+    var parts = [GC.L("你的代號：" + code + "。", "Your code: " + code + ". ")];
+    if (isOpen) parts.push(GC.L("你是公開參加（沒有酬勞）。請記下這個代號：要刪除資料時告訴 Ted。", "You are taking part openly (unpaid). Please note this code: tell it to Ted if you want your data deleted. "));
+    if (needConsent) parts.push(GC.L("這臺裝置上沒有你的同意紀錄；已經按過「同意並送出」的話不用理會，說明在送出按鈕上方。", "This device has no consent record for you; if you already pressed the agree-and-send button, ignore this (details above the Send button). "));
+    if (restored) parts.push(GC.L("已恢復這臺裝置上之前的作答。", "Your earlier answers on this device are restored."));
     who.textContent = parts.join("");
   } else if (badLinkCode) {
-    who.textContent = "連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。";
+    who.textContent = GC.L("連結裡的代號用不了。" + GC.CODE_HELP + "請在下面重新輸入代號。", "The code in the link cannot be used. " + GC.CODE_HELP + " Please enter your code below.");
   }
   update();
 })();

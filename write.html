@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-title-en="Writing from scratch | GapCaster">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,19 +8,48 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>從零撰寫｜GapCaster</title>
+<script src="assets/lang.js"></script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<a class="skip" href="#main">跳到主要內容</a>
-<header class="site-header"><nav aria-label="網站"><a href="index.html">GapCaster 口述影像試用</a></nav></header>
+<a class="skip" href="#main" data-en="Skip to main content">跳到主要內容</a>
+<header class="site-header">
+<nav aria-label="網站" data-en-label="Site"><a href="index.html" data-en="GapCaster audio description trial">GapCaster 口述影像試用</a></nav>
+<a class="lang-switch" href="write.html?lang=en" data-lang-switch hreflang="en" lang="en">English</a>
+</header>
 <main id="main">
-<h1>從零撰寫口述影像</h1>
-<p id="who" class="panel">請用 Ted 傳給你的個人連結，或工作清單上的連結開啟這一頁，也可以在下面填代號、選擇片段和哪一半。</p>
-<noscript><p class="warn">這一頁需要開啟 JavaScript 才能計時和下載檔案。</p></noscript>
+<p class="eyebrow" data-en="Describers · one half-clip">撰稿人・一個半段</p>
+<h1 data-en="Writing audio description from scratch">從零撰寫口述影像</h1>
+<p id="who" class="panel"><span data-l="zh">請用 Ted 傳給你的個人連結，或工作清單上的連結開啟這一頁，也可以在下面填代號、選擇片段和哪一半。</span><span data-l="en">Please open this page with Ted's personal link or the link on your work list, or enter your code and choose the clip and half below.</span></p>
+<noscript><p class="warn">這一頁需要開啟 JavaScript 才能計時和下載檔案。<span lang="en">This page needs JavaScript for the timer and the download.</span></p></noscript>
+<div data-l="en" class="note-lang"><p><strong>Please note:</strong> please write the audio description itself in Chinese, as for the trial's Chinese narration. The page around it is translated into English to help you.</p></div>
+
+<div class="todo" role="note" aria-labelledby="h-todo">
+<h2 id="h-todo" data-en="What you will do">你要做的事</h2>
+<ol data-l="zh">
+<li>按「開始計時」，看這一半的影片。</li>
+<li>一句一行寫口述影像，開頭寫時間（「插入目前時間」會自動填好）。</li>
+<li>寫完按「完成」，再到最後按「送出撰寫內容」。</li>
+</ol>
+<ol data-l="en">
+<li>Press "Start timer" and watch this half of the clip.</li>
+<li>Write one line of description per line, each starting with its time ("Insert current time" fills it in).</li>
+<li>When done, press "Finish", then "Send your writing" at the end.</li>
+</ol>
+</div>
 
 <section aria-labelledby="h-start">
-<h2 id="h-start">開始之前</h2>
-<ul>
+<h2 id="h-start" data-en="Before you start">開始之前</h2>
+<ul data-l="en">
+<li>Round 2 runs from 12:00 noon on Wednesday 2 December to 9:00 a.m. on Thursday 3 December 2026 (Taipei time). All the describer's work takes about 2 hours; please start on 2 December.</li>
+<li>This page is for the half you write from scratch. For the other half (revising GapCaster's draft) use the review page: invited participants with the separate link from Ted, open participants with the link on the work list.</li>
+<li>You may also write in your usual tools: press "Start timer" and "Finish" on this page, paste your text into the box below at the end, and press "Send your writing".</li>
+<li>Press "Start timer" before you start watching and writing. For a break, press "Pause", and "Resume" when you are back.</li>
+<li>One line of description per line, starting with the time as <span class="kbd">[hh:mm:ss.mmm]</span>, e.g. <span class="kbd">[00:00:12.500]</span> followed by your description. Times count from the start of the whole clip, not of this half. "Insert current time" fills it in.</li>
+<li>When done, press "Send your writing" to send it to Ted's storage on Cloudflare. Until then it stays only in this browser. If it cannot be sent, press "Download file" and e-mail it to Ted: tedinroc@gmail.com.</li>
+<li>Please do not write your name or contact details in the description or the timer note. Please read the <a href="consent.html">consent form</a> before taking part.</li>
+</ul>
+<ul data-l="zh">
 <li>第二梯次的試用時間是 2026 年 12 月 2 日（星期三）中午 12 點到 12 月 3 日（星期四）上午 9 點（臺北時間）。撰稿人全部做完約 2 小時，請在 12 月 2 日當天開始。</li>
 <li>這一頁給撰稿人「從零撰寫」的那一半用。另一半（修改 GapCaster 的草稿）請用審閱頁：受邀參加的人用 Ted 另外寄給你的連結，公開參加的人用工作清單上的連結。</li>
 <li>也可以用你平常的工具寫，只要在這一頁按「開始計時」和「完成」，最後把文字貼進下面的文字框，再按「送出撰寫內容」。</li>
@@ -32,21 +61,21 @@
 </ul>
 
 <div id="setup" hidden>
-<h3 id="h-setup">選擇代號、片段和哪一半</h3>
+<h3 id="h-setup" data-en="Choose your code, the clip and the half">選擇代號、片段和哪一半</h3>
 <form id="setup-form" aria-labelledby="h-setup" novalidate>
-<label class="block" for="in-code">你的代號（Ted 給你的，例如 W03；公開參加的人，用參加頁給你的代號：OW- 開頭，後面 5 個字）</label>
+<label class="block" for="in-code"><span data-en="Your code (from Ted, e.g. W03; open participants: the code from the join page, OW- and 5 characters)">你的代號（Ted 給你的，例如 W03；公開參加的人，用參加頁給你的代號：OW- 開頭，後面 5 個字）</span></label>
 <input type="text" id="in-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
 <fieldset>
-<legend>哪一段片？</legend>
-<label class="opt" for="in-clip-a"><input type="radio" id="in-clip-a" name="clip" value="A"> 片段 A：<span lang="en">Tears of Steel</span></label>
-<label class="opt" for="in-clip-b"><input type="radio" id="in-clip-b" name="clip" value="B"> 片段 B：《Spring》</label>
+<legend data-en="Which clip?">哪一段片？</legend>
+<label class="opt" for="in-clip-a"><input type="radio" id="in-clip-a" name="clip" value="A"> <span data-en="Clip A: Tears of Steel">片段 A：<span lang="en">Tears of Steel</span></span></label>
+<label class="opt" for="in-clip-b"><input type="radio" id="in-clip-b" name="clip" value="B"> <span data-en="Clip B: Spring">片段 B：《Spring》</span></label>
 </fieldset>
 <fieldset>
-<legend>哪一半？</legend>
-<label class="opt" for="in-half-1"><input type="radio" id="in-half-1" name="half" value="1"> 前半</label>
-<label class="opt" for="in-half-2"><input type="radio" id="in-half-2" name="half" value="2"> 後半</label>
+<legend data-en="Which half?">哪一半？</legend>
+<label class="opt" for="in-half-1"><input type="radio" id="in-half-1" name="half" value="1"> <span data-en="First half">前半</span></label>
+<label class="opt" for="in-half-2"><input type="radio" id="in-half-2" name="half" value="2"> <span data-en="Second half">後半</span></label>
 </fieldset>
-<button type="submit" class="btn">開始這一半</button>
+<button type="submit" class="btn" data-en="Start this half">開始這一半</button>
 </form>
 </div>
 </section>
@@ -54,63 +83,71 @@
 <div id="work" hidden>
 <section aria-labelledby="h-clip">
 <h2 id="h-clip">片段</h2>
-<video id="video" controls preload="metadata" playsinline></video>
-<p class="fallback">播放器不好用的話，可以<a id="video-link" href="index.html">直接開啟這段影片</a>。</p>
-<p id="offset-warn" class="warn" hidden>這一半的起點時間還沒設定，「插入目前時間」會從這一半的開頭算。請告訴 Ted。</p>
+<video id="video" controls preload="metadata" playsinline aria-labelledby="h-clip"></video>
+<p class="fallback"><span data-l="zh">播放器不好用的話，可以</span><span data-l="en">If the player does not work, </span><a id="video-link" href="index.html"><span data-l="zh">直接開啟這段影片</span><span data-l="en">open the video directly</span></a><span data-l="zh">。</span><span data-l="en">.</span></p>
+<p id="offset-warn" class="warn" hidden data-en="This half's start time is not set, so “Insert current time” counts from the start of this half. Please tell Ted.">這一半的起點時間還沒設定，「插入目前時間」會從這一半的開頭算。請告訴 Ted。</p>
 </section>
 
 <section aria-labelledby="h-timer">
-<h2 id="h-timer">計時</h2>
-<p><span id="timer-state">還沒開始</span>，已計時 <span id="timer" class="timer">00:00:00</span></p>
+<h2 id="h-timer" data-en="Timer">計時</h2>
+<p><span id="timer-state">還沒開始</span><span data-l="zh">，已計時 </span><span data-l="en">, timed </span><span id="timer" class="timer">00:00:00</span></p>
 <div class="btn-row">
-<button type="button" class="btn" id="t-start">開始計時</button>
-<button type="button" class="btn secondary" id="t-pause" disabled>暫停</button>
+<button type="button" class="btn" id="t-start" data-en="Start timer">開始計時</button>
+<button type="button" class="btn secondary" id="t-pause" data-en="Pause" disabled>暫停</button>
 <button type="button" class="btn secondary" id="t-resume" disabled>繼續</button>
-<button type="button" class="btn" id="t-finish" disabled>完成</button>
+<button type="button" class="btn secondary" id="t-finish" data-en="Finish" disabled>完成</button>
 </div>
 <p id="status" class="status" role="status" aria-live="polite"></p>
-<label class="block" for="timer-note">計時備註（可不填）</label>
-<p class="hint" id="timer-note-hint">例如：忘了按開始，實際大約 14:05 開始；或用自己的工具寫，時間記在這裡。</p>
+<label class="block" for="timer-note"><span data-en="Timer note (optional)">計時備註（可不填）</span></label>
+<p class="hint" id="timer-note-hint" data-en="For example: forgot to press Start, actually began about 14:05; or you wrote in your own tool and note the times here.">例如：忘了按開始，實際大約 14:05 開始；或用自己的工具寫，時間記在這裡。</p>
 <input type="text" id="timer-note" aria-describedby="timer-note-hint" autocomplete="off">
 </section>
 
 <section aria-labelledby="h-write">
-<h2 id="h-write">撰寫</h2>
+<h2 id="h-write" data-en="Writing">撰寫</h2>
 <div class="btn-row">
-<button type="button" class="btn secondary" id="insert-time">插入目前時間</button>
+<button type="button" class="btn secondary" id="insert-time" data-en="Insert current time">插入目前時間</button>
 </div>
-<p class="hint" id="keys-hint">游標在文字框裡時可以用快速鍵：<span class="kbd">Alt</span>（Mac 是 <span class="kbd">Option</span>）加 <span class="kbd">T</span> 插入目前時間；加 <span class="kbd">K</span> 播放或暫停；加 <span class="kbd">J</span> 倒退 5 秒。</p>
-<label class="block" for="text">口述稿（一句一行，開頭寫時間）</label>
+<p class="hint" id="keys-hint"><span data-l="zh">游標在文字框裡時可以用快速鍵：<span class="kbd">Alt</span>（Mac 是 <span class="kbd">Option</span>）加 <span class="kbd">T</span> 插入目前時間；加 <span class="kbd">K</span> 播放或暫停；加 <span class="kbd">J</span> 倒退 5 秒。</span><span data-l="en">Shortcuts while the cursor is in the text box: <span class="kbd">Alt</span> (<span class="kbd">Option</span> on a Mac) with <span class="kbd">T</span> inserts the current time; with <span class="kbd">K</span> plays or pauses; with <span class="kbd">J</span> goes back 5 seconds.</span></p>
+<label class="block" for="text"><span data-en="Description (one line each, starting with the time)">口述稿（一句一行，開頭寫時間）</span></label>
 <textarea id="text" class="writing" aria-describedby="keys-hint line-info" spellcheck="false"></textarea>
 <p id="line-info" class="muted">目前 0 行。</p>
 </section>
 
-<section aria-labelledby="h-done">
-<h2 id="h-done">交回</h2>
-<p>按「送出撰寫內容」，你的代號、口述稿、計時和計時備註，會傳到 Ted 在 Cloudflare 的儲存空間。按下以前，什麼都不會送出。送出以後又修改，可以再送一次，Ted 用最後一次送出的版本。</p>
+<section aria-labelledby="h-done" class="send-area">
+<h2 id="h-done" data-en="Hand in">交回</h2>
+<p data-l="zh">按「送出撰寫內容」，你的代號、口述稿、計時和計時備註，會傳到 Ted 在 Cloudflare 的儲存空間。按下以前，什麼都不會送出。送出以後又修改，可以再送一次，Ted 用最後一次送出的版本。</p>
+<p data-l="en">Press "Send your writing" to send your code, your description, the timing and the timer note to Ted's storage on Cloudflare. Nothing is sent before you press it. If you change it after sending, you can send again; Ted uses the last one.</p>
 <div class="btn-row">
-<button type="button" class="btn" id="send">送出撰寫內容</button>
+<button type="button" class="btn big" id="send" data-en="Send your writing">送出撰寫內容</button>
 </div>
 <p id="send-status" class="status" role="status" aria-live="polite"></p>
 <p id="send-receipt" class="muted"></p>
 <div id="send-help" class="warn" hidden>
-<p>送不出去也沒關係，內容還在這臺裝置上。可以稍後再按一次「送出撰寫內容」，或按下面的「下載檔案」，用 email 附件寄給 Ted：tedinroc@gmail.com。用 email 寄，Ted 會看到你的 email 地址。</p>
+<p data-l="zh">送不出去也沒關係，內容還在這臺裝置上。可以稍後再按一次「送出撰寫內容」，或按下面的「下載檔案」，用 email 附件寄給 Ted：tedinroc@gmail.com。用 email 寄，Ted 會看到你的 email 地址。</p>
+<p data-l="en">If it does not send, don't worry: your work is still on this device. Press "Send your writing" again later, or press "Download file" below and e-mail it to Ted as an attachment: tedinroc@gmail.com. If you e-mail, Ted will see your address.</p>
 </div>
-<h3 id="h-download">送不出去的時候：下載檔案</h3>
+<h3 id="h-download" data-en="If it cannot be sent: download the file">送不出去的時候：下載檔案</h3>
 <div class="btn-row">
-<button type="button" class="btn secondary" id="download">下載檔案（JSON）</button>
+<button type="button" class="btn secondary" id="download" data-en="Download file (JSON)">下載檔案（JSON）</button>
 </div>
-<p>下載的檔案名稱會像 <span class="kbd">gapcaster-write_W03_r1_A_h2.json</span>。請用 email 附件寄給 Ted：tedinroc@gmail.com。</p>
-<h3 id="h-next">全部做完以後</h3>
-<p>四個半段（兩個從零撰寫、兩個修改草稿）全部做完以後，請到<a href="final.html">最後的問題頁</a>回答幾個問題，再按「送出回答」：3 個 1 到 5 分的問題、每段片一題「在這次試用以前，有沒有聽過這段片的口述影像，或讀過、審閱過它的口述影像稿」，以及你有沒有寫過口述影像或受過訓練。公開參加的人，請用工作清單上的連結，代號會自動帶入。</p>
-<h3 id="h-clear">清除</h3>
-<p>送出成功（或確定 Ted 收到檔案）以後，可以刪除這臺裝置上暫存的內容。</p>
-<button type="button" class="btn secondary" id="clear">清除這臺裝置上的內容</button>
+<p data-l="zh">下載的檔案名稱會像 <span class="kbd">gapcaster-write_W03_r1_A_h2.json</span>。請用 email 附件寄給 Ted：tedinroc@gmail.com。</p>
+<p data-l="en">The file is named like <span class="kbd">gapcaster-write_W03_r1_A_h2.json</span>. Please e-mail it to Ted as an attachment: tedinroc@gmail.com.</p>
+<h3 id="h-next" data-en="When everything is done">全部做完以後</h3>
+<p data-l="en">After all four halves (two written from scratch, two drafts revised), please answer a few questions on the <a href="final.html">final questions page</a> and press "Send answers". Open participants, please use the link on your work list so your code fills in by itself.</p>
+<p data-l="zh">四個半段（兩個從零撰寫、兩個修改草稿）全部做完以後，請到<a href="final.html">最後的問題頁</a>回答幾個問題，再按「送出回答」：3 個 1 到 5 分的問題、每段片一題「在這次試用以前，有沒有聽過這段片的口述影像，或讀過、審閱過它的口述影像稿」，以及你有沒有寫過口述影像或受過訓練。公開參加的人，請用工作清單上的連結，代號會自動帶入。</p>
+<h3 id="h-clear" data-en="Clear">清除</h3>
+<p data-l="zh">送出成功（或確定 Ted 收到檔案）以後，可以刪除這臺裝置上暫存的內容。</p>
+<p data-l="en">After a successful send (or once you are sure Ted has the file), you can delete what is kept on this device.</p>
+<button type="button" class="btn secondary" id="clear" data-en="Clear the work on this device">清除這臺裝置上的內容</button>
 </section>
 </div>
 </main>
 <footer class="site-footer">
-<p>GapCaster 試用網站 v3。只有按「送出」，這個網頁才會把作答傳給 Ted。</p>
+<p data-l="zh">有問題請寫信給 Ted Chen：<a href="mailto:tedinroc@gmail.com">tedinroc@gmail.com</a></p>
+<p data-l="en">Questions? Write to Ted Chen: <a href="mailto:tedinroc@gmail.com">tedinroc@gmail.com</a></p>
+<p data-l="zh">GapCaster 試用網站 v6。只有按「送出」，這個網頁才會把作答傳給 Ted。</p>
+<p data-l="en">GapCaster trial site v6. This page sends your work to Ted only when you press a Send button.</p>
 </footer>
 <script src="assets/common.js"></script>
 <script src="assets/write.js"></script>
