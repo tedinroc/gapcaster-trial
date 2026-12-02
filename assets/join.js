@@ -1,7 +1,7 @@
 /* Open self-serve route (join.html). The only thing this page sends is the consent record, when the
  * participant presses 同意並送出 (its CSP allows connect-src to the inbox origin only).
  *
- * The participant picks 聽眾 or 撰稿人, ticks the consent v3 items, and gets a random code made in
+ * The participant picks 聽眾 or 撰稿人, ticks the consent v5 items, and gets a random code made in
  * the browser: "OL-" (listener) or "OW-" (describer) plus 5 characters from
  * 23456789ABCDEFGHJKMNPQRSTUVWXYZ (crypto.getRandomValues). Describers also get one of the four
  * counterbalancing rows, each with probability 1/4: the row follows from the code's 5 random
@@ -49,12 +49,12 @@
   var msg = $("window-msg");
   if (testMode) $("test-msg").hidden = false;
   if (state === "before") {
-    msg.textContent = "公開參加從 " + GC.WINDOW_TEXT.start + " 開始，到時候再回來這一頁取得代號。試用到 " +
-      GC.WINDOW_TEXT.end + " 結束。";
+    msg.textContent = GC.WINDOW_TEXT.name + "的公開參加從 " + GC.WINDOW_TEXT.start + " 開始，到時候再回來這一頁取得代號。" +
+      GC.WINDOW_TEXT.name + "到 " + GC.WINDOW_TEXT.end + " 結束。";
   } else if (state === "after") {
-    msg.textContent = "試用已經在 " + GC.WINDOW_TEXT.end + " 結束，這一頁不再產生新的代號。謝謝你的關心。";
+    msg.textContent = GC.WINDOW_TEXT.name + "已經在 " + GC.WINDOW_TEXT.end + " 結束，這一頁不再產生新的代號。謝謝你的關心。";
   } else {
-    msg.textContent = "現在是試用時間，可以取得代號。試用到 " + GC.WINDOW_TEXT.end + " 結束，請在這之前做完並按「送出」。";
+    msg.textContent = "現在是" + GC.WINDOW_TEXT.name + "的試用時間，可以取得代號。" + GC.WINDOW_TEXT.name + "到 " + GC.WINDOW_TEXT.end + " 結束，請在這之前做完並按「送出」。";
   }
 
   // --- Result -------------------------------------------------------------------
@@ -161,8 +161,8 @@
     }
     var rec = GC.consentFor(code, cur && cur.token);
     if (!rec) return;
-    pending = { body: GC.envelope("consent", code, "join v4",
-      { format: "gapcaster-consent/1", page_version: "v4", route: "open", role: cur.role }, rec) };
+    pending = { body: GC.envelope("consent", code, "join " + GC.CONSENT_VERSION,
+      { format: "gapcaster-consent/1", page_version: GC.CONSENT_VERSION, route: "open", role: cur.role }, rec) };
     sendStatus.classList.add("err");
     sendStatus.textContent = "";
     sendStatus.appendChild(document.createTextNode("同意紀錄還沒送到 Ted。請按「再送一次同意紀錄」。"));
@@ -245,8 +245,8 @@
     var now = testMode ? "open" : GC.windowState();
     if (now !== "open") {
       GC.announce(statusEl, now === "before"
-        ? "還沒到試用時間，不能取得代號。公開參加從 " + GC.WINDOW_TEXT.start + " 開始。"
-        : "試用已經結束，不能取得代號。");
+        ? "還沒到試用時間，不能取得代號。" + GC.WINDOW_TEXT.name + "的公開參加從 " + GC.WINDOW_TEXT.start + " 開始。"
+        : GC.WINDOW_TEXT.name + "已經結束，不能取得代號。");
       return;
     }
     if (!ready()) return;
@@ -272,21 +272,27 @@
     GC.store.set(CURRENT_KEY, cur);
     if (licenceWanted()) GC.store.set(licencePendingKey(code), 1);
     statusEl.textContent = "";
-    var payload = { format: "gapcaster-consent/1", page_version: "v4", route: "open", role: role };
+    var payload = { format: "gapcaster-consent/1", page_version: GC.CONSENT_VERSION, route: "open", role: role };
     if (licenceWanted()) {
-      payload.licence = { statement: "試用同意書 v4 第 7 節授權聲明", agreed: true, name: GC.oneLine($("j-name").value).slice(0, 60) };
+      payload.licence = { statement: "試用同意書 " + GC.CONSENT_VERSION + " 第 7 節授權聲明", agreed: true, name: GC.oneLine($("j-name").value).slice(0, 60) };
     }
     gen += 1;
-    pending = { body: GC.envelope("consent", code, "join v4", payload, consent) };
+    pending = { body: GC.envelope("consent", code, "join " + GC.CONSENT_VERSION, payload, consent) };
     $("j-name").value = "";
     showResult(cur, true);
     sendConsent();
   });
 
   // --- Init ---------------------------------------------------------------------
+  // A code from an earlier round (its consent token names an older version: round 1's codes carry v4)
+  // is not shown again as this device's code, so round 2 starts with the form. Its record and
+  // receipts stay on the device untouched.
+  function thisRound(cur) {
+    return typeof cur.token === "string" && cur.token.indexOf(GC.CONSENT_VERSION + ".") === 0;
+  }
   var saved = GC.store.get(CURRENT_KEY);
   // A test code (leading T) is shown again only in test mode.
-  if (saved && GC.isOpenCode(saved.code) && (testMode || saved.code.charAt(0) !== "T") &&
+  if (saved && GC.isOpenCode(saved.code) && thisRound(saved) && (testMode || saved.code.charAt(0) !== "T") &&
       (saved.role === "listener" || saved.role === "writer") &&
       (saved.role === "listener" || GC.rowForCode(saved.code))) {
     showResult(saved, false);

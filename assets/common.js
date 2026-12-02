@@ -15,25 +15,36 @@
   // each submitting page allows exactly this origin.
   var GC_INBOX = "https://gapcaster-trial-inbox.pages.dev/api/submit";
 
-  // The trial window (Taipei time). The inbox enforces it too; these copies only drive messages
-  // and the join page. Change both here and in the inbox if the dates ever move.
-  var WINDOW = { start: "2026-11-25T00:00:00+08:00", end: "2026-11-29T22:00:00+08:00" };
+  // The trial window now open (Taipei time). The inbox enforces it too; these copies only drive
+  // messages, the join page and the consent page. Change both here and in the inbox if the dates
+  // ever move (tools/check.py warns when the two differ).
+  // Round 1 (第一梯次) ran 2026-11-25 00:00 to 2026-11-29 22:00; its numbers were frozen at 12:00 on
+  // 30 November and nothing here changes them. Round 2 (第二梯次, added 1 December 2026) is below.
+  var WINDOW = { start: "2026-12-02T12:00:00+08:00", end: "2026-12-03T09:00:00+08:00" };
   var WINDOW_TEXT = {
-    start: "2026 年 11 月 25 日（星期三）凌晨 0 點（臺北時間）",
-    end: "2026 年 11 月 29 日（星期日）晚上 10 點（臺北時間）"
+    name: "第二梯次",
+    start: "2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）",
+    end: "2026 年 12 月 3 日（星期四）上午 9 點（臺北時間）"
   };
   var MAX_BYTES = 300000;   // the inbox refuses bodies over 300 KB; stay safely under it
   var TIMEOUT_MS = 15000;
 
-  // Consent v4: everyone agrees once, online. An open participant ticks OPEN_CONSENT_ITEMS on
-  // join.html, an invited one INVITED_CONSENT_ITEMS on consent.html; 同意並送出 sends the record
-  // {version: "v4", items: [...], at: ISO time} to the inbox (kind "consent"), and every later 送出
-  // of that code carries it too when this device has it. Pages never ask again: a code whose record
-  // is not on this device only gets a note (consentGate below).
-  var CONSENT_VERSION = "v4";
-  var OPEN_CONSENT_ITEMS = ["年滿 18 歲", "讀過試用同意書 v4", "同意參加", "了解公開參加沒有酬勞",
-    "不在作答裡寫姓名或聯絡方式"];
-  var INVITED_CONSENT_ITEMS = ["年滿 18 歲", "讀過試用同意書 v4", "同意參加", "不在作答裡寫姓名或聯絡方式"];
+  // Consent v5 (round 2; v4 was round 1's): everyone agrees once, online. An open participant ticks
+  // OPEN_CONSENT_ITEMS on join.html, an invited one INVITED_CONSENT_ITEMS on consent.html;
+  // 同意並送出 sends the record {version: "v5", items: [...], at: ISO time} to the inbox (kind
+  // "consent"), and every later 送出 of that code carries it too when this device has it. Pages never
+  // ask again: a code whose record is not on this device only gets a note (consentGate below).
+  // A round-1 record (v4) already on a device or in a link is kept exactly as it was given, with its
+  // own version and items; it is never relabelled v5.
+  var CONSENT_VERSION = "v5";
+  var KNOWN_CONSENT_VERSIONS = ["v4", "v5"];
+  function itemsFor(open, version) {
+    var read = "讀過試用同意書 " + (version || CONSENT_VERSION);
+    return open ? ["年滿 18 歲", read, "同意參加", "了解公開參加沒有酬勞", "不在作答裡寫姓名或聯絡方式"]
+      : ["年滿 18 歲", read, "同意參加", "不在作答裡寫姓名或聯絡方式"];
+  }
+  var OPEN_CONSENT_ITEMS = itemsFor(true);
+  var INVITED_CONSENT_ITEMS = itemsFor(false);
   // Describers' section 7 choices, as flags in the consent token: Y, N, or - (not asked).
   var CHOICE_TEXT = {
     A: { Y: "選項 A：可以放進作品", N: "選項 A：不要放進作品" },
@@ -201,23 +212,27 @@
 
   // --- Consent record ---------------------------------------------------------------------
   // join.html and consent.html keep it in this browser and also put a short token in the links they
-  // give (#consent=v4.<unix seconds>[.<A><A1><B>]), so it survives blocked storage. The token and the
+  // give (#consent=v5.<unix seconds>[.<A><A1><B>]), so it survives blocked storage. The token and the
   // stored record never hold a name: a describer's legal name (option A-1) goes only into the one
   // kind "consent" submission. Times are UTC (toISOString), so nothing sent reveals the time zone.
-  function consentItems(code) { return (isOpenCode(code) ? OPEN_CONSENT_ITEMS : INVITED_CONSENT_ITEMS).slice(); }
+  // consentItems(code) gives the current version's items; consentItems(code, "v4") round 1's.
+  function consentItems(code, version) { return itemsFor(isOpenCode(code), version); }
+  function knownVersion(v) { return KNOWN_CONSENT_VERSIONS.indexOf(v) >= 0; }
   function consentToken(atMs, flags) {
     return CONSENT_VERSION + "." + Math.floor(atMs / 1000) + (flags ? "." + flags : "");
   }
+  // A token from a link: v5 (round 2) or v4 (round 1, in links made before 2 December 2026). The
+  // record keeps the version the token names.
   function consentFromToken(tok, code) {
-    var m = /^v4\.(\d{9,11})(?:\.([YN])([YN-])([YN-]))?$/.exec(tok || "");
-    if (!m || !validCode(code)) return null;
-    var items = consentItems(code);
-    if (m[2]) {
-      items.push(CHOICE_TEXT.A[m[2]]);
-      if (m[3] !== "-") items.push(CHOICE_TEXT.A1[m[3]]);
-      if (m[4] !== "-") items.push(CHOICE_TEXT.B[m[4]]);
+    var m = /^(v\d+)\.(\d{9,11})(?:\.([YN])([YN-])([YN-]))?$/.exec(tok || "");
+    if (!m || !knownVersion(m[1]) || !validCode(code)) return null;
+    var items = consentItems(code, m[1]);
+    if (m[3]) {
+      items.push(CHOICE_TEXT.A[m[3]]);
+      if (m[4] !== "-") items.push(CHOICE_TEXT.A1[m[4]]);
+      if (m[5] !== "-") items.push(CHOICE_TEXT.B[m[5]]);
     }
-    return { version: CONSENT_VERSION, items: items, at: new Date(Number(m[1]) * 1000).toISOString() };
+    return { version: m[1], items: items, at: new Date(Number(m[2]) * 1000).toISOString() };
   }
   var memConsent = {}; // records made on this page, in case storage is blocked
   function rememberConsent(code, rec) {
@@ -228,11 +243,11 @@
     if (!validCode(code)) return null;
     if (memConsent[code]) return memConsent[code];
     var c = store.get("gc-consent:" + code);
-    if (c && c.version === CONSENT_VERSION && Array.isArray(c.items) && c.at) return c;
+    if (c && knownVersion(c.version) && Array.isArray(c.items) && c.at) return c;
     return consentFromToken(token, code);
   }
   // One line for the fallback outputs (result code, reply text), so a result sent by e-mail still
-  // carries the consent record: "同意 v4｜<UTC time>｜<ticked items>".
+  // carries the consent record: "同意 v5｜<UTC time>｜<ticked items>" (v4 for a round-1 record).
   function consentLine(code, token) {
     if (!validCode(code)) return "";
     var c = consentFor(code, token);
@@ -298,7 +313,9 @@
   }
 
   // The request body of the inbox API (v 1). kind: listen, write, review, writer-final or consent.
-  // client_time is UTC.
+  // client_time is UTC. round stays 1 (the protocol's one round of listening and describing, as the
+  // links' round=1 and the review pages' log): round 2 (第二梯次) is told apart by the inbox's receive
+  // time (12:00 on 2 December to 09:00 on 3 December 2026, Taipei) and by consent v5.
   function envelope(kind, code, page, payload, consent) {
     var body = { v: 1, kind: kind, code: code, mode: modeOf(code), round: 1, page: page,
       client_time: new Date().toISOString(), payload: payload };
@@ -351,8 +368,8 @@
   }
 
   var SEND_ERRORS = {
-    not_open_yet: "收件伺服器還沒開始收件：試用從 " + WINDOW_TEXT.start + " 開始。作答會留在這臺裝置上，請在那個時間以後再按一次「送出」。",
-    closed: "試用已經在 " + WINDOW_TEXT.end + " 結束，收件伺服器不再收件；現在才傳的作答，不會算進結果。謝謝你的參與。",
+    not_open_yet: "收件伺服器還沒開始收件：" + WINDOW_TEXT.name + "從 " + WINDOW_TEXT.start + " 開始。作答會留在這臺裝置上，請在那個時間以後再按一次「送出」。",
+    closed: WINDOW_TEXT.name + "已經在 " + WINDOW_TEXT.end + " 結束，收件伺服器不再收件；現在才傳的作答，不會算進結果。謝謝你的參與。",
     busy: "收件伺服器今天收到太多資料，暫時不收（每天臺北時間早上 8 點重新開始收件）。請晚一點再按一次，或改用下面的方法傳給 Ted。",
     storage: "收件伺服器暫時存不進去。請過幾分鐘再按一次，或改用下面的方法傳給 Ted。",
     http: "收件伺服器暫時出了問題。請過幾分鐘再按一次，或改用下面的方法傳給 Ted。",
@@ -366,7 +383,11 @@
     origin: "收件伺服器拒絕了這個網頁的連線。請改用下面的方法傳給 Ted，也請告訴 Ted 發生了這個問題。"
   };
   function sendErrorText(r) {
-    var msg = SEND_ERRORS[r.error];
+    var key = r.error;
+    // Between the rounds the inbox answers "closed" (it says not_open_yet only before round 1). When this
+    // device's clock says this round has not started, say when it starts, not that it has ended.
+    if (key === "closed" && windowState() === "before") key = "not_open_yet";
+    var msg = SEND_ERRORS[key];
     // Anything else (method, not_found, ...): plain words first, the technical code last, for Ted.
     if (!msg) msg = SEND_ERRORS.http + "（給 Ted 看的錯誤代碼：" + (r.error || "?") + (r.status ? " " + r.status : "") + "）";
     // A timeout or an unreadable reply may still have reached the inbox; everything else surely did not.
@@ -522,6 +543,7 @@
     WINDOW: WINDOW,
     WINDOW_TEXT: WINDOW_TEXT,
     CONSENT_VERSION: CONSENT_VERSION,
+    KNOWN_CONSENT_VERSIONS: KNOWN_CONSENT_VERSIONS,
     OPEN_CONSENT_ITEMS: OPEN_CONSENT_ITEMS,
     INVITED_CONSENT_ITEMS: INVITED_CONSENT_ITEMS,
     consentItems: consentItems,

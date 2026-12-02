@@ -1,4 +1,4 @@
-/* Consent v4, given once and online (consent.html).
+/* Consent v5 (round 2, 第二梯次; v4 was round 1's), given once and online (consent.html).
  *
  * An invited participant opens Ted's personal link (consent.html#code=W05-K7QXM), ticks the items,
  * answers the describer options of section 7 and presses 同意並送出. The page sends the consent record
@@ -82,7 +82,7 @@
 
   // Items ticked, in the order of GC.consentItems(code).
   function ticked(c) {
-    var boxes = [["c-a1", "年滿 18 歲"], ["c-a2", "讀過試用同意書 v4"], ["c-a3", "同意參加"]];
+    var boxes = [["c-a1", "年滿 18 歲"], ["c-a2", "讀過試用同意書 " + GC.CONSENT_VERSION], ["c-a3", "同意參加"]];
     if (GC.isOpenCode(c)) boxes.push(["c-a4", "了解公開參加沒有酬勞"]);
     boxes.push(["c-a5", "不在作答裡寫姓名或聯絡方式"]);
     for (var i = 0; i < boxes.length; i++) {
@@ -156,10 +156,10 @@
       var isTest = /^T/.test(c);
       var now = GC.windowState();
       if (!isTest && now === "before") {
-        return { error: "還沒到試用時間：" + GC.WINDOW_TEXT.start + " 起才能按「同意並送出」。到時候再回來這一頁，代號會留在連結裡。", focus: $("send") };
+        return { error: "還沒到" + GC.WINDOW_TEXT.name + "的試用時間：" + GC.WINDOW_TEXT.start + " 起才能按「同意並送出」。到時候再回來這一頁，代號會留在連結裡。", focus: $("send") };
       }
       if (!isTest && now === "after") {
-        return { error: "試用已經在 " + GC.WINDOW_TEXT.end + " 結束，不再收同意紀錄。", focus: $("send") };
+        return { error: GC.WINDOW_TEXT.name + "已經在 " + GC.WINDOW_TEXT.end + " 結束，不再收同意紀錄。", focus: $("send") };
       }
       var ch = choices();
       var items = GC.consentItems(c);
@@ -172,13 +172,13 @@
       }
       var atMs = Date.now();
       var rec = { version: GC.CONSENT_VERSION, items: items, at: new Date(atMs).toISOString() };
-      var payload = { format: "gapcaster-consent/1", page_version: "v4",
+      var payload = { format: "gapcaster-consent/1", page_version: GC.CONSENT_VERSION,
         route: GC.isOpenCode(c) ? "open" : "invited", role: checked("c-role") === "撰稿人" ? "writer" : "listener" };
       if (licenceWanted()) {
-        payload.licence = { statement: "試用同意書 v4 第 7 節授權聲明", agreed: true, name: GC.oneLine($("c-name").value).slice(0, 60) };
+        payload.licence = { statement: "試用同意書 " + GC.CONSENT_VERSION + " 第 7 節授權聲明", agreed: true, name: GC.oneLine($("c-name").value).slice(0, 60) };
       }
       lastSent = { code: c, rec: rec, token: GC.consentToken(atMs, flags) };
-      return { body: GC.envelope("consent", c, "consent v4", payload, rec) };
+      return { body: GC.envelope("consent", c, "consent " + GC.CONSENT_VERSION, payload, rec) };
     },
     onSent: function () {
       if (!lastSent) return;

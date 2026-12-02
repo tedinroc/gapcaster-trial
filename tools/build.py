@@ -22,6 +22,9 @@ SITE = Path(__file__).resolve().parent.parent
 # v3 (23 November 2026): open self-serve route (join.html), the listeners' vision-status question,
 # the describers' experience question, and the 送出 button that posts answers to the trial inbox.
 # v2 was never used by a participant.
+# Round 2 (第二梯次, 2 December 12:00 to 3 December 09:00, 2026, Taipei; added 1 December): the same
+# questions and answer formats, so PAGE_VERSION stays v3. Only the dates on the pages and the consent
+# form (consent.md and CONSENT_FORM below: v5) changed.
 PAGE_VERSION = "v3"
 
 # The trial inbox. Its full address lives in assets/common.js (GC_INBOX), the only script that may
@@ -277,7 +280,7 @@ def build_listen() -> str:
 <section aria-labelledby="h-start">
 <h2 id="h-start">開始之前</h2>
 <ul>
-<li>試用時間是 2026 年 11 月 25 日（星期三）到 11 月 29 日（星期日）晚上 10 點（臺北時間）。試用已經結束，這一頁不再收作答，按「送出作答」會送不出去。有口述影像的版本繼續放在網站上，可以照常播放（2026 年 12 月 1 日決定）。</li>
+<li>第二梯次的試用時間是 2026 年 12 月 2 日（星期三）中午 12 點到 12 月 3 日（星期四）上午 9 點（臺北時間）。請在這段時間內做完並按「送出作答」，全部約 30 到 45 分鐘。第一梯次（11 月 25 日到 29 日）已經結束。有口述影像的版本繼續放在網站上，可以照常播放（2026 年 12 月 1 日決定）。</li>
 <li>請戴耳機，或在安靜的地方聽。</li>
 <li>做完以前，請不要另外找這兩段片的影片來看；這一頁只用聲音。</li>
 <li>最前面先回答一題：你的視力狀況。</li>
@@ -794,7 +797,7 @@ def render_list(block: list[str]) -> str:
 CONSENT_FORM = """
 <section aria-labelledby="h-reply">
 <h2 id="h-reply">同意並送出（只要一次）</h2>
-<p><strong>受邀參加的人</strong>：打開 Ted 傳給你的連結，代號就會帶入。勾選下面每一項（撰稿人再回答第 7 節的選項），按「同意並送出」，看到收件編號就完成了，不用再用 email 或 LINE 回覆，換裝置也不用再同意。2026 年 11 月 25 日凌晨 0 點（臺北時間）起才能送出。</p>
+<p><strong>受邀參加的人</strong>：打開 Ted 傳給你的連結，代號就會帶入。勾選下面每一項（撰稿人再回答第 7 節的選項），按「同意並送出」，看到收件編號就完成了，不用再用 email 或 LINE 回覆，換裝置也不用再同意。第二梯次從 2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）起才能送出，到 12 月 3 日（星期四）上午 9 點為止。</p>
 <p><strong>公開參加的人</strong>在<a href="join.html">參加頁</a>按「同意並送出」就完成了，不用在這裡再做一次。只有參加頁顯示同意紀錄沒送到（例如網路斷了）時，才在這裡填你的代號，再按一次「同意並送出」。</p>
 <label class="block" for="c-code">你的代號（Ted 給你的，例如 W03-K7QXM 或 L07-Q4DXM）</label>
 <input type="text" id="c-code" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -806,7 +809,7 @@ CONSENT_FORM = """
 <fieldset id="c-agree-set">
 <legend>請確認下面每一項（都要勾）</legend>
 <label class="opt" for="c-a1"><input type="checkbox" id="c-a1"> 我年滿 18 歲。</label>
-<label class="opt" for="c-a2"><input type="checkbox" id="c-a2"> 我讀過試用同意書 v4。</label>
+<label class="opt" for="c-a2"><input type="checkbox" id="c-a2"> 我讀過試用同意書 v5。</label>
 <label class="opt" for="c-a3"><input type="checkbox" id="c-a3"> 我同意參加這次試用。</label>
 <span id="c-open-item" hidden><label class="opt" for="c-a4"><input type="checkbox" id="c-a4"> 我了解公開參加沒有酬勞。</label></span>
 <label class="opt" for="c-a5"><input type="checkbox" id="c-a5"> 我不會在作答裡寫姓名或聯絡方式。</label>
@@ -844,7 +847,7 @@ CONSENT_FORM = """
 </div>
 <p id="send-status" class="status" role="status" aria-live="polite"></p>
 <p id="c-receipt" class="muted"></p>
-<p id="c-done" class="panel" hidden>你已經同意過了，不用再按。只有想改撰稿人的選項（11 月 30 日中午 12 點以前）時，才需要改好再按一次「同意並送出」，Ted 用最後一次送出的選項。</p>
+<p id="c-done" class="panel" hidden>你已經同意過了，不用再按。只有想改撰稿人的選項時，才需要改好再按一次「同意並送出」，Ted 用最後一次送出的選項。可以改的期限：第一梯次參加的人是 2026 年 11 月 30 日中午 12 點（臺北時間），已經過了；第二梯次參加的人是 2026 年 12 月 3 日上午 9 點（臺北時間）。</p>
 <div id="c-next" class="panel" hidden>
 <p>同意完成了。下一步：</p>
 <p><a id="c-next-link" class="btn btn-link" href="index.html">下一步</a></p>

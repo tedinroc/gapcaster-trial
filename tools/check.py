@@ -37,8 +37,9 @@ What it checks:
          this folder, and no file may name or map them. .gitignore must exist and list them.
          (Round 2 was cancelled on 23 November 2026: one round only. These guards stay, because
          describer text must still never be published.)
-  Round  one trial round only: participant pages, documents and scripts never mention a second
-         round, round-2 audio or 版本一/版本二, and never ask for a round. The review pages are not
+  Round  one round of the protocol: participant pages, documents and scripts never mention a second
+         round (第二輪), round-2 audio or 版本一/版本二, and never ask for a round. (The cancelled 23 November
+         design. The second collection window of 2-3 December 2026 is written 第二梯次 and is allowed.) The review pages are not
          covered: they were not regenerated and still carry a round select and the word 核可版
          (README.md, 審閱頁 step 5 and 已知限制).
   Text   no home-directory paths, private words, simplified Chinese characters; e-mail
@@ -66,6 +67,14 @@ What it checks:
          patched sample page, and every number marked data-metric on demo/index.html must equal that
          field of the sample's script.json metrics. VIDEO_URL_TBD on the page is a warning (the video
          link is added on 3 December 2026). .gitignore must re-include the demo's video and line audio.
+  Rnd 2  (added 1 December 2026, for 第二梯次.) Every date written with its weekday on a participant page,
+         document or script (2026 年 12 月 2 日（星期三）, 12 月 3 日（星期四）, 12/2（三）) names the right
+         weekday. assets/common.js: WINDOW_TEXT says the same date, hour and weekday as WINDOW, and a
+         warning when WINDOW is none of the inbox's windows (WINDOWS, or round 1's WINDOW_START/WINDOW_END,
+         in ../trial-inbox/src/inbox.js when it is on disk: the inbox refuses sends outside its windows). Consent version: the version
+         line of consent.md, CONSENT_VERSION in assets/common.js (and its KNOWN_CONSENT_VERSIONS), every
+         "試用同意書 vN" on join.html and consent.html, and what join.js and consent.js send (page,
+         payload.page_version, the licence statement) all name the same version.
 """
 from __future__ import annotations
 
@@ -839,7 +848,8 @@ def check_text(forbid: list[str], prepublish: bool) -> None:
             emails.setdefault(m.group(0), set()).add(rel)
         # The demo review page, like the trial review pages, uses the line status "appro" + "ved" in its code.
         revealing = REVEALING_FILES if rel in REVIEW_PAGES or rel == DEMO_REVIEW else REVEALING
-        if rel != "tools/check.py" and revealing.search(text):
+        # amendment-7.md is a verbatim copy of the published protocol, which says no approved version is made.
+        if rel != "tools/check.py" and rel != "amendment-7.md" and revealing.search(text):
             err(f"{rel}: names or maps a round-2 version ({revealing.search(text).group(0)!r}); "
                 "which version is which may only be written in stage2/pilot-private/")
         if rel != "tools/check.py" and MAPPING.search(text):
@@ -847,7 +857,8 @@ def check_text(forbid: list[str], prepublish: bool) -> None:
                 "that key belongs in stage2/pilot-private/round2-audio/ORDER.txt only")
         if rel in SECOND_ROUND_FILES and SECOND_ROUND.search(text):
             err(f"{rel}: mentions a second round or its versions ({SECOND_ROUND.search(text).group(0)!r}); "
-                "the trial has one round only (25-29 November 2026)")
+                "the cancelled second round of 23 November 2026 must not come back (the December window is "
+                "written 第二梯次)")
         if rel in PARTICIPANT_TEXT:
             rest = placeholder_re.sub("", text)
             stray = [m.start() for m in re.finditer(r"[{}]", rest)]
@@ -1026,6 +1037,143 @@ def check_sync() -> None:
                 pos = i + len(item)
 
 
+# --- Round 2 (第二梯次, added 1 December 2026): dates, the trial window and the consent version ---------
+
+WEEKDAYS = "一二三四五六日"   # Monday .. Sunday, as datetime.date.weekday() counts
+# "2026 年 12 月 2 日（星期三）", "12 月 3 日（星期四）", "11 月 29 日星期日", and the short "12/2（三）".
+DATE_WEEKDAY = re.compile(r"(?:(\d{4}) 年 )?(\d{1,2}) 月 (\d{1,2}) 日[（(]?星期([一二三四五六日天])[）)]?")
+SHORT_WEEKDAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})\s*[（(]([一二三四五六日天])[）)]")
+TRIAL_YEAR = 2026   # the year of a date written without one
+WEEKDAY_FILES = PARTICIPANT_TEXT | SECOND_ROUND_FILES
+
+
+def check_weekdays() -> None:
+    """A date written with its weekday must name the right weekday (a wrong one sends people on the wrong day)."""
+    import datetime
+    for rel in sorted(WEEKDAY_FILES):
+        path = SITE / rel
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        found = [(m.start(), m.group(1), m.group(2), m.group(3), m.group(4), m.group(0)) for m in DATE_WEEKDAY.finditer(text)]
+        found += [(m.start(), None, m.group(1), m.group(2), m.group(3), m.group(0)) for m in SHORT_WEEKDAY.finditer(text)]
+        year = TRIAL_YEAR
+        for _, y, mo, d, wd, shown in sorted(found):
+            if y:
+                year = int(y)
+            try:
+                day = datetime.date(year, int(mo), int(d))
+            except ValueError:
+                err(f"{rel}: {shown!r} is not a date")
+                continue
+            want = WEEKDAYS[day.weekday()]
+            if wd.replace("天", "日") != want:
+                err(f"{rel}: {shown!r}: {day.isoformat()} is a 星期{want}, not 星期{wd}")
+
+
+WINDOW_RE = re.compile(r'var WINDOW = \{ start: "([^"]+)", end: "([^"]+)" \};')
+WINDOW_TEXT_RE = re.compile(r'(start|end): "(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日（星期(.)）(凌晨|上午|中午|下午|晚上) (\d{1,2}) 點（臺北時間）"')
+INBOX_JS = SITE.parent / "trial-inbox" / "src" / "inbox.js"
+
+
+def clock_hour(part: str, h: int) -> int:
+    """凌晨 0 點 = 0, 上午 9 點 = 9, 中午 12 點 = 12, 下午 3 點 = 15, 晚上 10 點 = 22."""
+    return h + 12 if part in ("下午", "晚上") and h < 12 else h
+
+
+def check_window() -> None:
+    """WINDOW (what the join and consent pages and the send messages use) says what WINDOW_TEXT says, and
+    agrees with the inbox's own window when the inbox source is on disk (a warning: it lives elsewhere)."""
+    path = SITE / NETWORK_JS
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    m = WINDOW_RE.search(text)
+    if not m:
+        err(f"{NETWORK_JS}: no WINDOW of the form var WINDOW = {{ start: \"...\", end: \"...\" }};")
+        return
+    iso = {"start": m.group(1), "end": m.group(2)}
+    for k, v in iso.items():
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00", v):
+            err(f"{NETWORK_JS}: WINDOW.{k} {v!r} must be Taipei time, e.g. 2026-12-02T12:00:00+08:00")
+            return
+    if iso["start"] >= iso["end"]:
+        err(f"{NETWORK_JS}: WINDOW starts at or after it ends")
+    texts = {t.group(1): t for t in WINDOW_TEXT_RE.finditer(text)}
+    for k in ("start", "end"):
+        t = texts.get(k)
+        if not t:
+            err(f"{NETWORK_JS}: WINDOW_TEXT.{k} must read like \"2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）\"")
+            continue
+        shown = (int(t.group(2)), int(t.group(3)), int(t.group(4)), clock_hour(t.group(6), int(t.group(7))))
+        v = iso[k]
+        want = (int(v[0:4]), int(v[5:7]), int(v[8:10]), int(v[11:13]))
+        if shown != want or v[14:19] != "00:00":
+            err(f"{NETWORK_JS}: WINDOW_TEXT.{k} ({t.group(0).split(': ', 1)[1]}) does not say WINDOW.{k} ({v})")
+    if INBOX_JS.exists():
+        inbox = INBOX_JS.read_text(encoding="utf-8")
+        # Round 1's inbox had WINDOW_START / WINDOW_END; from round 2 on it has WINDOWS, one entry per round.
+        windows = re.findall(r'start: "([^"]+)", end: "([^"]+)"', inbox)
+        s = re.search(r'WINDOW_START = "([^"]+)"', inbox)
+        e = re.search(r'WINDOW_END = "([^"]+)"', inbox)
+        if s and e:
+            windows.append((s.group(1), e.group(1)))
+        if windows and (iso["start"], iso["end"]) not in windows:
+            warn(f"{NETWORK_JS}: WINDOW ({iso['start']} to {iso['end']}) is not one of the inbox's windows "
+                 f"({'; '.join(a + ' to ' + b for a, b in windows)}; ../trial-inbox/src/inbox.js). The inbox refuses "
+                 "sends outside its own windows: change it there and redeploy it before the round opens.")
+
+
+def check_consent_version() -> None:
+    """consent.md, common.js, the two consent pages and what they send all name one consent version."""
+    md = (SITE / "consent.md").read_text(encoding="utf-8") if (SITE / "consent.md").exists() else ""
+    common = (SITE / NETWORK_JS).read_text(encoding="utf-8") if (SITE / NETWORK_JS).exists() else ""
+    mm = re.search(r"^版本 (v\d+)（", md, re.M)
+    mj = re.search(r'var CONSENT_VERSION = "(v\d+)";', common)
+    if not mm:
+        err("consent.md: no version line (版本 vN（日期）。)")
+    if not mj:
+        err(f"{NETWORK_JS}: no CONSENT_VERSION")
+    if not (mm and mj):
+        return
+    v = mj.group(1)
+    if mm.group(1) != v:
+        err(f"consent.md is version {mm.group(1)}, but {NETWORK_JS} CONSENT_VERSION is {v}")
+    known = re.search(r"var KNOWN_CONSENT_VERSIONS = \[([^\]]*)\];", common)
+    if not known or f'"{v}"' not in known.group(1):
+        err(f"{NETWORK_JS}: KNOWN_CONSENT_VERSIONS must include CONSENT_VERSION {v}")
+    for page in ("join.html", "consent.html"):
+        p = SITE / page
+        if not p.exists():
+            continue
+        named = re.findall(r"試用同意書 (v\d+)", p.read_text(encoding="utf-8"))
+        if not named:
+            err(f"{page}: does not name the consent version (試用同意書 {v})")
+        for n in sorted(set(named) - {v}):
+            err(f"{page}: names 試用同意書 {n}; the consent is {v}")
+    ok_ref = "GC.CONSENT_VERSION"
+    for js, page_word in (("assets/join.js", "join"), ("assets/consent.js", "consent")):
+        p = SITE / js
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        pv = re.findall(r"page_version:\s*([^,}\s]+)", text)
+        if not pv:
+            err(f"{js}: sends no payload.page_version")
+        for ref in pv:
+            if ref not in (ok_ref, f'"{v}"'):
+                err(f"{js}: sends page_version {ref}; it must be {v} (use GC.CONSENT_VERSION)")
+        pages = re.findall(r'GC\.envelope\("consent",\s*\w+,\s*([^,]+),', text)
+        if not pages:
+            err(f"{js}: no GC.envelope(\"consent\", ...) call")
+        for ref in pages:
+            if ref.strip() not in (f'"{page_word} " + {ok_ref}', f'"{page_word} {v}"'):
+                err(f"{js}: sends page {ref.strip()}; it must be \"{page_word} {v}\"")
+        for ref in re.findall(r"statement:\s*([^,]+),", text):
+            if ref.strip() not in (f'"試用同意書 " + {ok_ref} + " 第 7 節授權聲明"', f'"試用同意書 {v} 第 7 節授權聲明"'):
+                err(f"{js}: the licence statement {ref.strip()} must name 試用同意書 {v}")
+        for n in sorted(set(re.findall(r'"(?:join|consent) (v\d+)"|試用同意書 (v\d+)', text)) - {(v, ""), ("", v)}):
+            err(f"{js}: names consent version {n[0] or n[1]}; the consent is {v}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prepublish", action="store_true")
@@ -1053,6 +1201,9 @@ def main() -> int:
     check_demo_sync(Path(args.demo_source))
     check_text(forbid, args.prepublish)
     check_sync()
+    check_weekdays()
+    check_window()
+    check_consent_version()
     if not (SITE / ".nojekyll").exists():
         err(".nojekyll is missing (GitHub Pages would run Jekyll and mangle {{...}} text)")
     check_gitignore()
