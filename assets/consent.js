@@ -190,6 +190,8 @@
   });
 
   document.getElementById("main").addEventListener("change", function () { sync(); });
+  // Restored form state (Back to this page after a reload) arrives without a "change" event.
+  window.addEventListener("pageshow", function () { sync(); });
   codeIn.addEventListener("input", function () { sync(); nextBox.hidden = true; });
   sync();
 })();

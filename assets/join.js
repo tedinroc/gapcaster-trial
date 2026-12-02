@@ -44,6 +44,9 @@
     if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: "start" });
   }
   function setStep(n, focus) {
+    // The browser may restore the role and the ticks after this script ran (a reload on Back from
+    // consent.html restores form state without a "change" event), so show the matching sections first.
+    sync();
     $("progress").hidden = false;
     // Step 1 showed the window and its end; later steps keep the screen for the task (a closed window's
     // message stays).
@@ -82,6 +85,8 @@
     return checked("j-role") === "writer" && checked("j-text") === "Y" && checked("j-sign") === "Y";
   }
   $("join-form").addEventListener("change", sync);
+  // Restored form state (Back from consent.html, a reload) arrives without a "change" event.
+  window.addEventListener("pageshow", sync);
 
   // --- Window -------------------------------------------------------------------
   var state = testMode ? "open" : GC.windowState();
@@ -318,9 +323,9 @@
 
   $("join-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    // Enter pressed on step 1 (implicit submission) means "next" while the consent boxes on step 2 are
-    // still to be ticked; nobody agrees without having seen them.
-    if (!$("step-1").hidden && !allTicked()) { $("to-step-2").click(); return; }
+    // Enter pressed on step 1 (implicit submission) always means "next": nobody agrees without seeing
+    // step 2, even when the browser restored ticked boxes there (Back from consent.html).
+    if (!$("step-1").hidden) { $("to-step-2").click(); return; }
     var now = testMode ? "open" : GC.windowState();
     if (now !== "open") {
       GC.announce(statusEl, now === "before"
