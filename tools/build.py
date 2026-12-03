@@ -22,7 +22,8 @@ SITE = Path(__file__).resolve().parent.parent
 # v3 (23 November 2026): open self-serve route (join.html), the listeners' vision-status question,
 # the describers' experience question, and the 送出 button that posts answers to the trial inbox.
 # v2 was never used by a participant.
-# Round 2 (第二梯次, 2 December 12:00 to 3 December 15:00, 2026, Taipei; extended on 3 December from 09:00 by Amendment 8; added 1 December): the same
+# Round 2 (第二梯次, 2 December 12:00 to 3 December 16:00, 2026, Taipei; extended on 3 December from 09:00 to 15:00 by Amendment 8,
+# then to 16:00 by Amendment 9; added 1 December): the same
 # questions and answer formats, so PAGE_VERSION stays v3. Only the dates on the pages and the consent
 # form (consent.md and CONSENT_FORM below: v5) changed.
 PAGE_VERSION = "v3"
@@ -436,7 +437,7 @@ def build_listen() -> str:
 <section aria-labelledby="h-start">
 <h2 id="h-start" data-en="Before you start">開始之前</h2>
 <ul data-l="en">
-<li>Round 2 runs from 12:00 noon on Wednesday 2 December to 3:00 p.m. on Thursday 3 December 2026 (Taipei time). Please finish and press "Send answers" in that time; it takes about 30 to 45 minutes in all.</li>
+<li>Round 2 runs from 12:00 noon on Wednesday 2 December to 4:00 p.m. on Thursday 3 December 2026 (Taipei time). Please finish and press "Send answers" in that time; it takes about 30 to 45 minutes in all.</li>
 <li>Please use headphones or listen somewhere quiet. Until you finish, please do not look for the videos of these clips elsewhere: this page uses sound only.</li>
 <li>The audio description is an AI draft read by a synthetic voice, in Mandarin Chinese. The players never start by themselves; press Play. You can replay every version.</li>
 <li>Every question may be left blank. You may stop at any time. Invited participants are paid even if they stop; open participation is unpaid.</li>
@@ -444,7 +445,7 @@ def build_listen() -> str:
 <li>Please do not write your name or contact details in the comprehension question or comments. Please read the <a href="consent.html">consent form</a> before taking part.</li>
 </ul>
 <ul data-l="zh">
-<li>第二梯次的試用時間是 2026 年 12 月 2 日（星期三）中午 12 點到 12 月 3 日（星期四）下午 3 點（臺北時間）。請在這段時間內做完並按「送出作答」，全部約 30 到 45 分鐘。第一梯次（11 月 25 日到 29 日）已經結束。有口述影像的版本繼續放在網站上，可以照常播放（2026 年 12 月 1 日決定）。</li>
+<li>第二梯次的試用時間是 2026 年 12 月 2 日（星期三）中午 12 點到 12 月 3 日（星期四）下午 4 點（臺北時間）。請在這段時間內做完並按「送出作答」，全部約 30 到 45 分鐘。第一梯次（11 月 25 日到 29 日）已經結束。有口述影像的版本繼續放在網站上，可以照常播放（2026 年 12 月 1 日決定）。</li>
 <li>請戴耳機，或在安靜的地方聽。</li>
 <li>做完以前，請不要另外找這兩段片的影片來看；這一頁只用聲音。</li>
 <li>最前面先回答一題：你的視力狀況。</li>
@@ -995,7 +996,7 @@ def render_list(block: list[str]) -> str:
 CONSENT_FORM = """
 <section aria-labelledby="h-reply">
 <h2 id="h-reply">同意並送出（只要一次）</h2>
-<p><strong>受邀參加的人</strong>：打開 Ted 傳給你的連結，代號就會帶入。勾選下面每一項（撰稿人再回答第 7 節的選項），按「同意並送出」，看到收件編號就完成了，不用再用 email 或 LINE 回覆，換裝置也不用再同意。第二梯次從 2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）起才能送出，到 12 月 3 日（星期四）下午 3 點為止（12 月 3 日從上午 9 點延長）。</p>
+<p><strong>受邀參加的人</strong>：打開 Ted 傳給你的連結，代號就會帶入。勾選下面每一項（撰稿人再回答第 7 節的選項），按「同意並送出」，看到收件編號就完成了，不用再用 email 或 LINE 回覆，換裝置也不用再同意。第二梯次從 2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）起才能送出，到 12 月 3 日（星期四）下午 4 點為止（12 月 3 日從上午 9 點延長到下午 3 點，再延長到下午 4 點）。</p>
 <p><strong>公開參加的人</strong>在<a href="join.html">參加頁</a>按「同意並送出」就完成了，不用在這裡再做一次。只有參加頁顯示同意紀錄沒送到（例如網路斷了）時，才在這裡填你的代號，再按一次「同意並送出」。</p>
 <label class="block" for="c-code">你的代號（Ted 給你的，例如 W03-K7QXM 或 L07-Q4DXM）</label>
 <input type="text" id="c-code" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -1045,7 +1046,7 @@ CONSENT_FORM = """
 </div>
 <p id="send-status" class="status" role="status" aria-live="polite"></p>
 <p id="c-receipt" class="muted"></p>
-<p id="c-done" class="panel" hidden>你已經同意過了，不用再按。只有想改撰稿人的選項時，才需要改好再按一次「同意並送出」，Ted 用最後一次送出的選項。可以改的期限：第一梯次參加的人是 2026 年 11 月 30 日中午 12 點（臺北時間），已經過了；第二梯次參加的人是 2026 年 12 月 3 日下午 3 點（臺北時間；12 月 3 日從上午 9 點延長）。</p>
+<p id="c-done" class="panel" hidden>你已經同意過了，不用再按。只有想改撰稿人的選項時，才需要改好再按一次「同意並送出」，Ted 用最後一次送出的選項。可以改的期限：第一梯次參加的人是 2026 年 11 月 30 日中午 12 點（臺北時間），已經過了；第二梯次參加的人是 2026 年 12 月 3 日下午 4 點（臺北時間；12 月 3 日從上午 9 點延長到下午 3 點，再延長到下午 4 點）。</p>
 <div id="c-next" class="panel" hidden>
 <p>同意完成了。下一步：</p>
 <p><a id="c-next-link" class="btn btn-link" href="index.html">下一步</a></p>
@@ -1064,7 +1065,7 @@ def build_consent() -> str:
              '<div data-l="en" class="note-lang"><p><strong>The consent form is in Chinese, and the Chinese text governs.</strong> '
              'An English translation of its key points is on the <a href="join.html">join page</a> (step 2); '
              'a full English translation is not available yet. Questions: Ted Chen, tedinroc@gmail.com.'
-             ' <strong>Added on 3 December 2026:</strong> Round 2 was extended to 3:00 p.m. on Thursday 3 December 2026 (Taipei time). Every “9:00 a.m. on 3 December” for Round 2 in the form (the end of the round, the deadlines to withdraw, to ask for deletion and for a describer to change their mind, and the time Round 2’s numbers are locked) now reads 3:00 p.m. the same day. Describers, please start by 12:30 p.m. on 3 December. The form itself is unchanged (still v5).</p></div>',
+             ' <strong>Added on 3 December 2026:</strong> Round 2 was extended twice, first to 3:00 p.m. and then to 4:00 p.m. on Thursday 3 December 2026 (Taipei time). Every “9:00 a.m. on 3 December” for Round 2 in the form (the end of the round, the deadlines to withdraw, to ask for deletion and for a describer to change their mind, and the time Round 2’s numbers are locked) now reads 4:00 p.m. the same day. Describers, please start by 2:00 p.m. on 3 December. The form itself is unchanged (still v5).</p></div>',
              # The consent stays Chinese in both languages: mark it so screen readers keep a Chinese voice.
              # data-gc-ui="zh": common.js then writes its messages (status, receipt) in Chinese here too.
              '<div lang="zh-Hant-TW" data-gc-ui="zh">',
