@@ -20,17 +20,17 @@
   // ever move (tools/check.py warns when the two differ).
   // Round 1 (第一梯次) ran 2026-11-25 00:00 to 2026-11-29 22:00; its numbers were frozen at 12:00 on
   // 30 November and nothing here changes them. Round 2 (第二梯次, added 1 December 2026) is below.
-  var WINDOW = { start: "2026-12-02T12:00:00+08:00", end: "2026-12-03T09:00:00+08:00" };
+  var WINDOW = { start: "2026-12-02T12:00:00+08:00", end: "2026-12-03T15:00:00+08:00" };
   var WINDOW_TEXT = {
     name: "第二梯次",
     start: "2026 年 12 月 2 日（星期三）中午 12 點（臺北時間）",
-    end: "2026 年 12 月 3 日（星期四）上午 9 點（臺北時間）"
+    end: "2026 年 12 月 3 日（星期四）下午 3 點（臺北時間）"
   };
   // English (site v6): the same window in words, for pages shown in English (assets/lang.js).
   var WINDOW_TEXT_EN = {
     name: "Round 2",
     start: "12:00 noon on Wednesday 2 December 2026 (Taipei time)",
-    end: "9:00 a.m. on Thursday 3 December 2026 (Taipei time)"
+    end: "3:00 p.m. on Thursday 3 December 2026 (Taipei time)"
   };
   // The interface language chosen with assets/lang.js (loaded in <head>, before this file).
   var EN = !!(window.GC_LANG && window.GC_LANG.en) && !document.querySelector("[data-gc-ui='zh']");
@@ -335,7 +335,7 @@
   // The request body of the inbox API (v 1). kind: listen, write, review, writer-final or consent.
   // client_time is UTC. round stays 1 (the protocol's one round of listening and describing, as the
   // links' round=1 and the review pages' log): round 2 (第二梯次) is told apart by the inbox's receive
-  // time (12:00 on 2 December to 09:00 on 3 December 2026, Taipei) and by consent v5.
+  // time (12:00 on 2 December to 15:00 on 3 December 2026, Taipei; extended on 3 December from 09:00, Amendment 8) and by consent v5.
   function envelope(kind, code, page, payload, consent) {
     // Site v6: ui_lang and site_version ride inside the payload (a copy; the page's own object, e.g. the
     // write page's download, is left as it was). Never for kind "review": that payload is the pilot_log.
